@@ -78,7 +78,8 @@ jobs:
         with:
           api-level: 35
           arch: x86_64
-          target: google_apis
+          # Plain Android boots with far fewer background apps than the Google image.
+          target: default
           profile: pixel_6
           disable-animations: true
           script: scripts/launch-test.sh android/app/build/outputs/apk/release/app-release.apk
