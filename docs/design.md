@@ -34,8 +34,9 @@ Nothing enters the app without a known licence. Record it here first.
   group and iPhone libraries by pod. `checks.yml` and `ios.yml` fail when a build contains a library
   that is not there. Add it with the licence text from its own repository, and put libraries with the
   same text together.
-- C++ code inside the libraries is listed by hand, because no build tool reports it. When React Native,
-  Hermes or Fresco changes its major version, look through its third-party folders again.
+- Code that a library has copied into itself is listed by hand, because no build tool reports it. When
+  React Native, Hermes, Fresco, Kotlin or zstd is updated, look for new copyright notices in its
+  source.
 - Never bundle Apple's San Francisco font.
 - A shop's photos and texts need the shop's permission. Until then, show our own drawings.
 - Write a brand's name as plain text. Do not use logos.

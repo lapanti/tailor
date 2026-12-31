@@ -22,6 +22,19 @@ name: App starts and shows its build
     id: licences-title
 - assertVisible: EB Garamond
 - takeScreenshot: licences
+- scrollUntilVisible:
+    element: Koodikirjastot
+- scrollUntilVisible:
+    element: Näytä lisenssi
+- tapOn:
+    text: Näytä lisenssi
+    index: 0
+- assertVisible: Piilota lisenssi
+- takeScreenshot: licence-text
+- scrollUntilVisible:
+    element:
+      id: back
+    direction: UP
 - tapOn:
     id: back
 - assertVisible:
