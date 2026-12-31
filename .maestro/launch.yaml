@@ -7,14 +7,14 @@ name: App starts and shows its build
     visible:
       id: title
     timeout: 30000
-- assertVisible: Hei maailma
+- assertVisible: Hello world
 # The text is a regular expression, so the dots stand for the parentheses.
 - assertVisible:
     id: version
-    text: 'Versio ${VERSION} .${BUILD}.'
+    text: 'Version ${VERSION} .${BUILD}.'
 - assertVisible:
     id: commit
-    text: 'Muutos ${COMMIT}'
+    text: 'Commit ${COMMIT}'
 - takeScreenshot: launch
 - tapOn:
     id: licences
@@ -23,13 +23,13 @@ name: App starts and shows its build
 - assertVisible: EB Garamond
 - takeScreenshot: licences
 - scrollUntilVisible:
-    element: Koodikirjastot
+    element: Code libraries
 - scrollUntilVisible:
-    element: Näytä lisenssi
+    element: Show licence
 - tapOn:
-    text: Näytä lisenssi
+    text: Show licence
     index: 0
-- assertVisible: Piilota lisenssi
+- assertVisible: Hide licence
 - takeScreenshot: licence-text
 - scrollUntilVisible:
     element:

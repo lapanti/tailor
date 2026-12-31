@@ -8,6 +8,7 @@ import { SafeAreaProvider, useSafeAreaInsets } from 'react-native-safe-area-cont
 import { toBuildInfo } from './buildInfo';
 import { Button } from './Button';
 import { Licences } from './Licences';
+import { strings } from './strings';
 import { space, text, useColors } from './theme';
 
 const info = toBuildInfo({
@@ -54,16 +55,21 @@ function Home({ onShowLicences }: { onShowLicences: () => void }) {
           accessibilityRole="header"
           style={[text.display, { color: colors.ink }]}
         >
-          Hei maailma
+          {strings.home.title}
         </Text>
         <Text testID="version" style={small}>
-          Versio {info.version} ({info.build})
+          {strings.home.version(info.version, info.build)}
         </Text>
         <Text testID="commit" style={small}>
-          Muutos {info.commit}
+          {strings.home.commit(info.commit)}
         </Text>
       </View>
-      <Button kind="outlined" label="Lisenssit" testID="licences" onPress={onShowLicences} />
+      <Button
+        kind="outlined"
+        label={strings.licences.title}
+        testID="licences"
+        onPress={onShowLicences}
+      />
     </View>
   );
 }

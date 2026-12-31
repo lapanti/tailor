@@ -5,6 +5,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Button } from './Button';
 import libraries from './libraries.json';
 import fonts from './licences.json';
+import { strings } from './strings';
 import { space, text, useColors } from './theme';
 
 /** The licences of the fonts and the code require their texts to travel with the app. */
@@ -29,27 +30,25 @@ export function Licences({ onClose }: { onClose: () => void }) {
         { paddingTop: insets.top + space[3], paddingBottom: insets.bottom + space[12] },
       ]}
     >
-      <Button kind="plain" label="Takaisin" testID="back" onPress={onClose} />
+      <Button kind="plain" label={strings.back} testID="back" onPress={onClose} />
       <Text
         testID="licences-title"
         accessibilityRole="header"
         style={[text.display, { color: colors.ink }]}
       >
-        Lisenssit
+        {strings.licences.title}
       </Text>
-      <Text style={[text.body, { color: colors.muted }]}>
-        Sovellus käyttää näiden tekijöiden työtä. Lisenssitekstit ovat alkukielellä.
-      </Text>
+      <Text style={[text.body, { color: colors.muted }]}>{strings.licences.intro}</Text>
 
       <Text accessibilityRole="header" style={heading}>
-        Fontit
+        {strings.licences.fonts}
       </Text>
       {fonts.map(({ name, licence }) => (
         <Item key={name} names={name} kind="SIL Open Font License 1.1" licence={licence} />
       ))}
 
       <Text accessibilityRole="header" style={heading}>
-        Koodikirjastot
+        {strings.licences.libraries}
       </Text>
       {libraries.map(({ title, libraries: names, licence }) => (
         <Item key={licence} names={names.join(', ')} kind={title} licence={licence} />
@@ -70,7 +69,7 @@ function Item({ names, kind, licence }: ItemProps) {
       <Text style={[text.small, { color: colors.muted }]}>{kind}</Text>
       <Button
         kind="plain"
-        label={open ? 'Piilota lisenssi' : 'Näytä lisenssi'}
+        label={open ? strings.licences.hide : strings.licences.show}
         onPress={() => setOpen(!open)}
       />
       {open && <Text style={[text.small, { color: colors.muted }]}>{unwrap(licence)}</Text>}

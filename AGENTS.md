@@ -12,7 +12,8 @@ Expo and React Native app in strict TypeScript. See `README.md` for commands and
 - `android/` and `ios/` are generated. Change native settings in `app.config.ts`.
 - Read `docs/design.md` before changing anything visible. A font, icon, image or sound needs a known
   licence, recorded there, before it is added.
-- The app's text is in Finnish. Code, commits and documentation are in English.
+- The app is for an international market. Its text is in English, in `src/strings.ts`, ready to be
+  translated. Code, commits and documentation are in English too.
 - `checks.yml` must stay free of secrets, because pull requests from forks run it.
 - Pin every GitHub Action to a commit hash with its version in a comment.
 - Run `npm run check` before every commit.

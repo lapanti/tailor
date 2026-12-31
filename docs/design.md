@@ -28,7 +28,7 @@ Nothing enters the app without a known licence. Record it here first.
 | Hanken Grotesk, weights 400 and 500 | `@expo-google-fonts/hanken-grotesk` | SIL Open Font License 1.1 |
 
 - The font licence allows commercial use, but its text must come with the app. It is in
-  `src/licences.json` and on the Lisenssit screen.
+  `src/licences.json` and on the Licences screen.
 - To add a font, add it to `app.config.ts`, `src/theme.ts`, `src/licences.json` and this table.
 - `src/libraries.json` has the licences of the code: npm packages by name, Android libraries by Maven
   group and iPhone libraries by pod. `checks.yml` and `ios.yml` fail when a build contains a library

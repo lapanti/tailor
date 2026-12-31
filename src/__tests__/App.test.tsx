@@ -10,25 +10,25 @@ jest.mock(
 test('shows the greeting and which build is running', async () => {
   await render(<App />);
 
-  expect(screen.getByText('Hei maailma')).toBeTruthy();
-  expect(screen.getByTestId('version')).toHaveTextContent(/^Versio \S+ \(\S+\)$/);
-  expect(screen.getByTestId('commit')).toHaveTextContent(/^Muutos \S+$/);
+  expect(screen.getByText('Hello world')).toBeTruthy();
+  expect(screen.getByTestId('version')).toHaveTextContent(/^Version \S+ \(\S+\)$/);
+  expect(screen.getByTestId('commit')).toHaveTextContent(/^Commit \S+$/);
 });
 
 test('opens the licences and returns', async () => {
   await render(<App />);
 
-  await fireEvent.press(screen.getByRole('button', { name: 'Lisenssit' }));
+  await fireEvent.press(screen.getByRole('button', { name: 'Licences' }));
   expect(screen.getByText('EB Garamond')).toBeTruthy();
   expect(screen.getByText('Hanken Grotesk')).toBeTruthy();
   expect(screen.getByText(/react-native, /)).toBeTruthy();
-  expect(screen.queryByText('Hei maailma')).toBeNull();
+  expect(screen.queryByText('Hello world')).toBeNull();
 
-  await fireEvent.press(screen.getAllByRole('button', { name: 'Näytä lisenssi' })[0]!);
+  await fireEvent.press(screen.getAllByRole('button', { name: 'Show licence' })[0]!);
   expect(screen.getByText(/The EB Garamond Project Authors/)).toBeTruthy();
-  await fireEvent.press(screen.getByRole('button', { name: 'Piilota lisenssi' }));
+  await fireEvent.press(screen.getByRole('button', { name: 'Hide licence' }));
   expect(screen.queryByText(/The EB Garamond Project Authors/)).toBeNull();
 
-  await fireEvent.press(screen.getByRole('button', { name: 'Takaisin' }));
-  expect(screen.getByText('Hei maailma')).toBeTruthy();
+  await fireEvent.press(screen.getByRole('button', { name: 'Back' }));
+  expect(screen.getByText('Hello world')).toBeTruthy();
 });
