@@ -34,6 +34,11 @@ The [iPhone version](.github/workflows/ios.yml) is built for the simulator every
 
 See [docs/release.md](docs/release.md) for setup and for what to do when a release goes wrong.
 
+## Contributing
+
+This repository is public. Real personal measurements, garment photos, size tables copied from shops and
+secrets must never be committed, and test data is made up. See [CONTRIBUTING.md](CONTRIBUTING.md).
+
 ## Licence
 
 No licence is granted. The code is public to read, and all rights are reserved.

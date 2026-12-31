@@ -53,5 +53,5 @@ Over-the-air updates and crash reports are not set up yet; they have their own i
 
 ## iPhone, later
 
-TestFlight needs a paid Apple Developer account, an app entry in App Store Connect, signing
+TestFlight needs a paid Apple Developer account (USD 99 a year), an app entry in App Store Connect, signing
 certificates and, for distribution in the EU, a declared trader status.
