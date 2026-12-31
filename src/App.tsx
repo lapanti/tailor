@@ -1,9 +1,14 @@
 import * as Application from 'expo-application';
 import Constants from 'expo-constants';
 import { StatusBar } from 'expo-status-bar';
-import { StyleSheet, Text, useColorScheme, View } from 'react-native';
+import { useCallback, useState } from 'react';
+import { StyleSheet, Text, View } from 'react-native';
+import { SafeAreaProvider, useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { toBuildInfo } from './buildInfo';
+import { Button } from './Button';
+import { Licences } from './Licences';
+import { space, text, useColors } from './theme';
 
 const info = toBuildInfo({
   nativeVersion: Application.nativeApplicationVersion,
@@ -13,35 +18,66 @@ const info = toBuildInfo({
 });
 
 export default function App() {
-  const dark = useColorScheme() === 'dark';
-  const color = dark ? '#f5f5f4' : '#1c1917';
+  const colors = useColors();
+  const [showLicences, setShowLicences] = useState(false);
+  const closeLicences = useCallback(() => setShowLicences(false), []);
 
   return (
-    <View style={[styles.container, { backgroundColor: dark ? '#1c1917' : '#fafaf9' }]}>
-      <Text testID="title" accessibilityRole="header" style={[styles.title, { color }]}>
-        Hei maailma
-      </Text>
-      <Text testID="version" style={{ color }}>
-        Versio {info.version} ({info.build})
-      </Text>
-      <Text testID="commit" style={{ color }}>
-        Muutos {info.commit}
-      </Text>
+    <SafeAreaProvider>
+      <View style={[styles.screen, { backgroundColor: colors.chalk }]}>
+        {showLicences ? (
+          <Licences onClose={closeLicences} />
+        ) : (
+          <Home onShowLicences={() => setShowLicences(true)} />
+        )}
+      </View>
       <StatusBar style="auto" />
+    </SafeAreaProvider>
+  );
+}
+
+function Home({ onShowLicences }: { onShowLicences: () => void }) {
+  const colors = useColors();
+  const insets = useSafeAreaInsets();
+  const small = [text.small, { color: colors.muted }];
+
+  return (
+    <View
+      style={[
+        styles.home,
+        { paddingTop: insets.top + space[18], paddingBottom: insets.bottom + space[6] },
+      ]}
+    >
+      <View style={styles.greeting}>
+        <Text
+          testID="title"
+          accessibilityRole="header"
+          style={[text.display, { color: colors.ink }]}
+        >
+          Hei maailma
+        </Text>
+        <Text testID="version" style={small}>
+          Versio {info.version} ({info.build})
+        </Text>
+        <Text testID="commit" style={small}>
+          Muutos {info.commit}
+        </Text>
+      </View>
+      <Button kind="outlined" label="Lisenssit" testID="licences" onPress={onShowLicences} />
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  container: {
+  screen: {
     flex: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: 8,
-    padding: 24,
   },
-  title: {
-    fontSize: 32,
-    fontWeight: '600',
+  home: {
+    flex: 1,
+    justifyContent: 'space-between',
+    paddingHorizontal: space[6],
+  },
+  greeting: {
+    gap: space[2],
   },
 });

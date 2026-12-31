@@ -12,6 +12,18 @@ function buildNumber(): number {
   return value;
 }
 
+/** Each weight is a family of its own. The names are the fonts' PostScript names, which iOS requires. */
+const fonts = {
+  'EBGaramond-Regular': 'eb-garamond/400Regular/EBGaramond_400Regular.ttf',
+  'EBGaramond-Medium': 'eb-garamond/500Medium/EBGaramond_500Medium.ttf',
+  'HankenGrotesk-Regular': 'hanken-grotesk/400Regular/HankenGrotesk_400Regular.ttf',
+  'HankenGrotesk-Medium': 'hanken-grotesk/500Medium/HankenGrotesk_500Medium.ttf',
+};
+const fontFiles = Object.entries(fonts).map(([fontFamily, file]) => ({
+  fontFamily,
+  path: `./node_modules/@expo-google-fonts/${file}`,
+}));
+
 const config: ExpoConfig = {
   name: 'tailor',
   slug: 'tailor',
@@ -37,6 +49,20 @@ const config: ExpoConfig = {
   web: {
     favicon: './assets/favicon.png',
   },
+  plugins: [
+    [
+      'expo-font',
+      {
+        android: {
+          fonts: fontFiles.map(({ fontFamily, path }) => ({
+            fontFamily,
+            fontDefinitions: [{ path, weight: 400 }],
+          })),
+        },
+        ios: { fonts: fontFiles.map(({ path }) => path) },
+      },
+    ],
+  ],
   extra: {
     commit: process.env.GIT_COMMIT ?? 'local',
   },

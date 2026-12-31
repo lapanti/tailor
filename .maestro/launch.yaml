@@ -16,3 +16,13 @@ name: App starts and shows its build
     id: commit
     text: 'Muutos ${COMMIT}'
 - takeScreenshot: launch
+- tapOn:
+    id: licences
+- assertVisible:
+    id: licences-title
+- assertVisible: EB Garamond
+- takeScreenshot: licences
+- tapOn:
+    id: back
+- assertVisible:
+    id: title
