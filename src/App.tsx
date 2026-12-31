@@ -13,6 +13,7 @@ const info = toBuildInfo({
 });
 
 export default function App() {
+  if (!__DEV__) throw new Error('Deliberate crash in release builds');
   const dark = useColorScheme() === 'dark';
   const color = dark ? '#f5f5f4' : '#1c1917';
 
