@@ -28,6 +28,9 @@ updates:
       - dependency-name: react-native-web
       - dependency-name: '@types/react'
       - dependency-name: typescript
+      # The React rules in eslint-config-expo 58 crash on ESLint 10.
+      - dependency-name: eslint
+        update-types: ['version-update:semver-major']
     groups:
       npm:
         patterns: ['*']
