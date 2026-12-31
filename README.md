@@ -34,6 +34,10 @@ The [iPhone version](.github/workflows/ios.yml) is built for the simulator every
 
 See [docs/release.md](docs/release.md) for setup and for what to do when a release goes wrong.
 
+## Design
+
+[docs/design.md](docs/design.md) has the rules for the app's look and the licences of its fonts.
+
 ## Contributing
 
 This repository is public. Real personal measurements, garment photos, size tables copied from shops and

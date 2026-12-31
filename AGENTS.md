@@ -10,6 +10,8 @@ Expo and React Native app in strict TypeScript. See `README.md` for commands and
   (`https://docs.expo.dev/versions/v<major>.0.0/`) before using an Expo API.
 - Add Expo and React Native packages with `npx expo install`, so versions match the SDK.
 - `android/` and `ios/` are generated. Change native settings in `app.config.ts`.
+- Read `docs/design.md` before changing anything visible. A font, icon, image or sound needs a known
+  licence, recorded there, before it is added.
 - The app's text is in Finnish. Code, commits and documentation are in English.
 - `checks.yml` must stay free of secrets, because pull requests from forks run it.
 - Pin every GitHub Action to a commit hash with its version in a comment.
