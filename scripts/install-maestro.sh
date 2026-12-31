@@ -8,6 +8,7 @@ target="${RUNNER_TEMP:?}/maestro-cli"
 
 curl --fail --silent --show-error --location --retry 3 --output "$RUNNER_TEMP/maestro.zip" \
   "https://github.com/mobile-dev-inc/maestro/releases/download/cli-$version/maestro.zip"
-echo "$sha256  $RUNNER_TEMP/maestro.zip" | sha256sum --check
+# shasum and not sha256sum, whose options differ on macOS.
+echo "$sha256  $RUNNER_TEMP/maestro.zip" | shasum -a 256 -c -
 unzip -q "$RUNNER_TEMP/maestro.zip" -d "$target"
 echo "$target/maestro/bin" >> "$GITHUB_PATH"
