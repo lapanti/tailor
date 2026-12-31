@@ -1,0 +1,26 @@
+name: Set up the Android build
+description: Install Node, Java and packages, then generate the native Android project
+
+inputs:
+  cache:
+    description: Set to false for a release, so nothing another job left in a cache ends up in it
+    default: 'true'
+
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+      with:
+        node-version: 24
+        cache: ${{ inputs.cache == 'true' && 'npm' || '' }}
+    - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+      with:
+        distribution: temurin
+        java-version: 17
+    - uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
+      with:
+        cache-disabled: ${{ inputs.cache != 'true' }}
+    - run: npm ci
+      shell: bash
+    - run: npx expo prebuild --platform android --no-install
+      shell: bash

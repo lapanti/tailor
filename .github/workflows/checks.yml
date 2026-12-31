@@ -1,0 +1,114 @@
+name: Checks
+
+# No job here may use a secret: pull requests from forks run all of it.
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_call:
+  workflow_dispatch:
+    inputs:
+      repeat:
+        description: How many times in a row the launch test must pass, at most 50
+        type: number
+        default: 1
+
+permissions:
+  contents: read
+
+concurrency:
+  # The run id keeps a release's checks apart from the checks of a push to main.
+  group: checks-${{ github.event_name == 'pull_request' && github.ref || github.run_id }}
+  cancel-in-progress: true
+
+env:
+  # On a pull request this is the merge commit, which is also what checkout builds.
+  GIT_COMMIT: ${{ github.sha }}
+
+jobs:
+  quality:
+    name: Lint, types and tests
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run check
+      - run: npm run build:web
+
+  launch:
+    name: Release APK starts on an emulator
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    env:
+      # Not 1, which is the fallback: a lost value must fail the test.
+      BUILD_NUMBER: 4242
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup-android
+      - name: Build the release APK, signed with the public debug key
+        working-directory: android
+        run: ./gradlew :app:assembleRelease -PreactNativeArchitectures=arm64-v8a,x86_64
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: tailor-apk
+          path: android/app/build/outputs/apk/release/app-release.apk
+          if-no-files-found: error
+          retention-days: 14
+      - name: Install Maestro
+        run: scripts/install-maestro.sh
+      - name: Let the emulator use hardware acceleration
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Start the app on an emulator
+        timeout-minutes: 45
+        uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2.38.0
+        env:
+          REPEAT: ${{ inputs.repeat || 1 }}
+        with:
+          api-level: 35
+          arch: x86_64
+          target: google_apis
+          profile: pixel_6
+          disable-animations: true
+          script: scripts/launch-test.sh android/app/build/outputs/apk/release/app-release.apk
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: ${{ !cancelled() }}
+        with:
+          name: launch-test-report
+          path: test-output/
+          if-no-files-found: ignore
+          retention-days: 14
+
+  bundle:
+    name: Store bundle builds and signs
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    env:
+      BUILD_NUMBER: 4242
+      KEYSTORE_FILE: /tmp/throwaway.jks
+      KEYSTORE_PASSWORD: throwaway
+      KEY_ALIAS: throwaway
+      KEY_PASSWORD: throwaway
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup-android
+      - name: Create a throwaway key so the release's signing path is tested without secrets
+        run: >-
+          keytool -genkeypair -keystore "$KEYSTORE_FILE" -storepass "$KEYSTORE_PASSWORD"
+          -alias "$KEY_ALIAS" -keypass "$KEY_PASSWORD" -keyalg RSA -keysize 2048 -validity 2
+          -dname CN=throwaway
+      - run: scripts/build-bundle.sh
+      - run: scripts/sign-bundle.sh android/app/build/outputs/bundle/release/app-release.aab

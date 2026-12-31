@@ -1,0 +1,18 @@
+appId: fi.lavanti.tailor
+name: App starts and shows its build
+---
+- launchApp:
+    clearState: true
+- extendedWaitUntil:
+    visible:
+      id: title
+    timeout: 30000
+- assertVisible: Hei maailma
+# The text is a regular expression, so the dots stand for the parentheses.
+- assertVisible:
+    id: version
+    text: 'Versio ${VERSION} .${BUILD}.'
+- assertVisible:
+    id: commit
+    text: 'Muutos ${COMMIT}'
+- takeScreenshot: launch
