@@ -1,0 +1,23 @@
+// Prints the libraries that the released Android app contains: "maven <group>" and "path <folder>".
+// Usage, in android/: ./gradlew -q --no-configuration-cache --init-script ../scripts/licences/android.gradle :app:printLibraries
+allprojects {
+  if (path == ':app') {
+    afterEvaluate {
+      tasks.register('printLibraries') {
+        doLast {
+          configurations.releaseRuntimeClasspath.incoming.resolutionResult.allComponents
+            .collect { it.id }
+            .collect {
+              if (it instanceof org.gradle.api.artifacts.component.ModuleComponentIdentifier) {
+                return "maven ${it.group}"
+              }
+              return "path ${rootProject.project(it.projectPath).projectDir}"
+            }
+            .toUnique()
+            .toSorted()
+            .each { println it }
+        }
+      }
+    }
+  }
+}

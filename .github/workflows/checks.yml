@@ -112,4 +112,10 @@ jobs:
           -alias "$KEY_ALIAS" -keypass "$KEY_PASSWORD" -keyalg RSA -keysize 2048 -validity 2
           -dname CN=throwaway
       - run: scripts/build-bundle.sh
+      - name: Check that every library in the app has its licence in the app
+        run: |
+          (cd android && ./gradlew -q --no-configuration-cache \
+            --init-script ../scripts/licences/android.gradle :app:printLibraries) > /tmp/libraries.txt
+          node scripts/licences/check.mjs /tmp/libraries.txt \
+            android/app/build/generated/sourcemaps/react/release/index.android.bundle.map
       - run: scripts/sign-bundle.sh android/app/build/outputs/bundle/release/app-release.aab

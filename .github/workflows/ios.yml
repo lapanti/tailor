@@ -32,6 +32,8 @@ jobs:
           java-version: 17
       - run: npm ci
       - run: npx expo prebuild --platform ios
+      - name: Check that every library in the app has its licence in the app
+        run: node scripts/licences/check.mjs ios/Podfile.lock
       - name: Build without signing
         run: >-
           xcodebuild -quiet -workspace ios/tailor.xcworkspace -scheme tailor -configuration Release

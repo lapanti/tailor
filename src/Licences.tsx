@@ -1,12 +1,13 @@
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { BackHandler, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Button } from './Button';
-import licences from './licences.json';
+import libraries from './libraries.json';
+import fonts from './licences.json';
 import { space, text, useColors } from './theme';
 
-/** The Open Font License requires its text to travel with the fonts. */
+/** The licences of the fonts and the code require their texts to travel with the app. */
 export function Licences({ onClose }: { onClose: () => void }) {
   const colors = useColors();
   const insets = useSafeAreaInsets();
@@ -18,6 +19,8 @@ export function Licences({ onClose }: { onClose: () => void }) {
     });
     return () => listener.remove();
   }, [onClose]);
+
+  const heading = [text.heading, styles.section, { color: colors.ink }];
 
   return (
     <ScrollView
@@ -35,17 +38,43 @@ export function Licences({ onClose }: { onClose: () => void }) {
         Lisenssit
       </Text>
       <Text style={[text.body, { color: colors.muted }]}>
-        Sovelluksen fontit ovat avoimesti lisensoituja. Lisenssitekstit ovat alkukielellä.
+        Sovellus käyttää näiden tekijöiden työtä. Lisenssitekstit ovat alkukielellä.
       </Text>
-      {licences.map(({ name, licence }) => (
-        <View key={name} style={[styles.item, { borderColor: colors.hairline }]}>
-          <Text accessibilityRole="header" style={[text.heading, { color: colors.ink }]}>
-            {name}
-          </Text>
-          <Text style={[text.small, { color: colors.muted }]}>{unwrap(licence)}</Text>
-        </View>
+
+      <Text accessibilityRole="header" style={heading}>
+        Fontit
+      </Text>
+      {fonts.map(({ name, licence }) => (
+        <Item key={name} names={name} kind="SIL Open Font License 1.1" licence={licence} />
+      ))}
+
+      <Text accessibilityRole="header" style={heading}>
+        Koodikirjastot
+      </Text>
+      {libraries.map(({ title, libraries: names, licence }) => (
+        <Item key={licence} names={names.join(', ')} kind={title} licence={licence} />
       ))}
     </ScrollView>
+  );
+}
+
+type ItemProps = { names: string; kind: string; licence: string };
+
+function Item({ names, kind, licence }: ItemProps) {
+  const colors = useColors();
+  const [open, setOpen] = useState(false);
+
+  return (
+    <View style={[styles.item, { borderColor: colors.hairline }]}>
+      <Text style={[text.label, { color: colors.ink }]}>{names}</Text>
+      <Text style={[text.small, { color: colors.muted }]}>{kind}</Text>
+      <Button
+        kind="plain"
+        label={open ? 'Piilota lisenssi' : 'Näytä lisenssi'}
+        onPress={() => setOpen(!open)}
+      />
+      {open && <Text style={[text.small, { color: colors.muted }]}>{unwrap(licence)}</Text>}
+    </View>
   );
 }
 
@@ -59,10 +88,11 @@ const styles = StyleSheet.create({
     paddingHorizontal: space[6],
     gap: space[4],
   },
+  section: {
+    marginTop: space[8],
+  },
   item: {
     borderTopWidth: 1,
     paddingTop: space[4],
-    marginTop: space[4],
-    gap: space[2],
   },
 });

@@ -2,6 +2,7 @@
 import { readFileSync } from 'node:fs';
 
 import appConfig from '../../app.config';
+import libraries from '../libraries.json';
 import licences from '../licences.json';
 import { unwrap } from '../Licences';
 import { colors, text } from '../theme';
@@ -54,7 +55,7 @@ test('every built-in font has its current licence text in the app', () => {
 });
 
 test('unwrapping a licence changes only line breaks', () => {
-  for (const { licence } of licences) {
+  for (const { licence } of [...licences, ...libraries]) {
     expect(unwrap(licence).replace(/\s+/g, ' ')).toBe(licence.replace(/\s+/g, ' '));
   }
 });

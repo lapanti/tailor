@@ -30,6 +30,12 @@ Nothing enters the app without a known licence. Record it here first.
 - The font licence allows commercial use, but its text must come with the app. It is in
   `src/licences.json` and on the Lisenssit screen.
 - To add a font, add it to `app.config.ts`, `src/theme.ts`, `src/licences.json` and this table.
+- `src/libraries.json` has the licences of the code: npm packages by name, Android libraries by Maven
+  group and iPhone libraries by pod. `checks.yml` and `ios.yml` fail when a build contains a library
+  that is not there. Add it with the licence text from its own repository, and put libraries with the
+  same text together.
+- C++ code inside the libraries is listed by hand, because no build tool reports it. When React Native,
+  Hermes or Fresco changes its major version, look through its third-party folders again.
 - Never bundle Apple's San Francisco font.
 - A shop's photos and texts need the shop's permission. Until then, show our own drawings.
 - Write a brand's name as plain text. Do not use logos.
