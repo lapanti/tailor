@@ -1,0 +1,14 @@
+Copyright (c) 2026 Lauri Lavanti. All rights reserved.
+
+The source code in this repository is public so that it can be read. No licence
+is granted to use, copy, modify, distribute or sell it, or any part of it,
+without prior written permission from the copyright holder. This does not limit
+the rights that GitHub's Terms of Service give to GitHub and its users, or the
+rights that the law gives and that cannot be excluded.
+
+Fonts, libraries and other third-party material keep their own licences. Their
+texts are in src/licences.json and src/libraries.json.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED. TO THE EXTENT THE LAW ALLOWS, THE COPYRIGHT HOLDER IS NOT LIABLE FOR
+ANY CLAIM OR DAMAGES ARISING FROM THE SOFTWARE OR ITS USE.

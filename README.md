@@ -45,4 +45,4 @@ secrets must never be committed, and test data is made up. See [CONTRIBUTING.md]
 
 ## Licence
 
-No licence is granted. The code is public to read, and all rights are reserved.
+No licence is granted. The code is public to read, and all rights are reserved. See [LICENSE](LICENSE).
