@@ -146,20 +146,25 @@ function findSize(
     return { value: convert(proven), basis: { kind: 'sameLast', pair: proven }, agrees };
   }
 
+  // A size he has found too long or too short on this last rules out itself and all beyond it.
+  const tried = (fit: 'short' | 'long') =>
+    onSameLast.filter((pair) => pair.fit.length === fit).map(convert);
+  const low = Math.max(...tried('short')) + 0.5;
+  const high = Math.min(...tried('long')) - 0.5;
+  if (low > high) return null;
+  const within = (value: number) => Math.min(Math.max(value, low), high);
+
   const other = rightLength[0];
   if (shape.length !== null) {
     const known = last?.sizeOffset ?? null;
-    let value = toHalf(sizeForFoot(shape.length, system) + (known ?? 0));
-    let agrees = !other || Math.abs(convert(other) - value) <= 1;
-    // A size he has found too long or too short on this last rules itself out.
-    for (const pair of onSameLast) {
-      const tried = convert(pair);
-      if (pair.fit.length === 'long' && value >= tried) [value, agrees] = [tried - 0.5, false];
-      if (pair.fit.length === 'short' && value <= tried) [value, agrees] = [tried + 0.5, false];
-    }
+    const estimate = toHalf(sizeForFoot(shape.length, system) + (known ?? 0));
+    const value = within(estimate);
+    const agrees = value === estimate && (!other || Math.abs(convert(other) - estimate) <= 1);
     return { value, basis: { kind: known === null ? 'foot' : 'advice' }, agrees };
   }
-  if (other)
-    return { value: convert(other), basis: { kind: 'otherPair', pair: other }, agrees: true };
+  if (other) {
+    const value = within(convert(other));
+    return { value, basis: { kind: 'otherPair', pair: other }, agrees: value === convert(other) };
+  }
   return null;
 }

@@ -7,7 +7,7 @@ export function learn(
   reason: RejectReason,
   style?: Style,
 ): Dislike[] {
-  const fresh = dislikeFrom(shoe, reason, style);
+  const fresh = lesson(shoe, reason, style);
   if (!fresh) return dislikes;
   const old = dislikes.find(
     (one) => one.kind === fresh.kind && (one.kind === 'price' || one.value === fresh.value),
@@ -20,13 +20,15 @@ export function learn(
   });
 }
 
-function dislikeFrom(shoe: Shoe, reason: RejectReason, style?: Style): Dislike | null {
+/** Null when nothing certain can be learned. */
+export function lesson(shoe: Shoe, reason: RejectReason, style?: Style): Dislike | null {
   const times = 1;
   switch (reason) {
     case 'price':
       return { kind: 'price', value: shoe.euros, times };
     case 'style': {
-      const value = style ?? shoe.styles[0];
+      // A brogued derby turned down for its style does not say which of the two was wrong.
+      const value = style ?? (shoe.styles.length === 1 ? shoe.styles[0] : undefined);
       return value ? { kind: 'style', value, times } : null;
     }
     case 'colour':

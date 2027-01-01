@@ -91,6 +91,11 @@ function readNumber(words: string[], start: number): { value: number; next: numb
   if (words[at] === 'and' && words[at + 1] === 'a' && words[at + 2] === 'half') {
     return { value: value + 0.5, next: at + 3 };
   }
+  const quarter = /^(and )?((a|one|three) )?(quarters?)\b/.exec(words.slice(at, at + 3).join(' '));
+  if (quarter && Number.isInteger(value)) {
+    const part = quarter[3] === 'three' ? 0.75 : 0.25;
+    return { value: value + part, next: at + quarter[0].split(' ').length };
+  }
   if (words[at] === 'half' && Number.isInteger(value)) return { value: value + 0.5, next: at + 1 };
   return { value, next: at };
 }

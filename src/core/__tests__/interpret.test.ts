@@ -6,6 +6,8 @@ import {
   readPurposes,
   readRejection,
   type FeetFocus,
+  places,
+  readChoice,
 } from '../interpret';
 import type { Shoe } from '../types';
 
@@ -251,4 +253,80 @@ describe('the answer to "is this right?"', () => {
   ])('%s', (sentence, answer) => {
     expect(readAnswer(sentence)).toBe(answer);
   });
+});
+
+describe('sentences that the rules once read wrong', () => {
+  const names = demoCatalogue.shoes.map(({ brand, model }) => ({ brand, model }));
+
+  test.each(['Loake Derby, size 43, fits well', "Church's Oxford 43, perfect"])(
+    'does not take another maker for a known one: %s',
+    (sentence) => {
+      expect(readPair(sentence, names)).toMatchObject({ status: 'unsure' });
+      expect(readPair(sentence, names).fields).toEqual({ size: { system: 'EU', value: 43 } });
+    },
+  );
+
+  test('keeps the maker that the user has given', () => {
+    const current = { brand: 'Loake', model: '' };
+    const { fields } = readPair('the Oxford, size 43', names, current);
+    expect(fields).toEqual({ model: 'Oxford', size: { system: 'EU', value: 43 } });
+  });
+
+  test.each([
+    'Lestola Oxford 43, they fit badly',
+    'Lestola Oxford 43, they hardly fit',
+    'Lestola Oxford 43, they used to fit',
+    'Lestola Oxford 43, tight at first but now they fit perfectly',
+    "I've had the Lestola Oxford in 43 for a long time and they fit well",
+    'Lestola Oxford 43, the right one is tight',
+    'Lestola Oxford 43, tight on the right',
+  ])('does not guess the fit: %s', (sentence) => {
+    expect(readPair(sentence, names).fields.fit).toBeUndefined();
+  });
+
+  test('the name of a width is not a complaint', () => {
+    expect(readPair('Lestola Oxford UK 9 wide fit', names).fields.fit).toBeUndefined();
+  });
+
+  test.each([
+    'my left foot is 27.5 cm and I wear a size 10',
+    'both feet are 27.5 cm, I wear a UK 9',
+  ])('a shoe size is not a width: %s', (sentence) => {
+    expect(readFeet(sentence)).toMatchObject({ status: 'unsure', fields: [] });
+  });
+
+  test('reads quarters of an inch', () => {
+    const both = { side: 'both', dimension: 'length' };
+    expect(readFeet('both feet are ten and three quarter inches')).toMatchObject({
+      fields: [{ ...both, millimetres: 273 }],
+    });
+    expect(readFeet('both feet are eleven and a quarter inches')).toMatchObject({
+      fields: [{ ...both, millimetres: 286 }],
+    });
+  });
+
+  test('"right" at the start is not a foot', () => {
+    expect(readFeet("Right, so it's 27.5 long and 10 wide")).toMatchObject({ ask: 'side' });
+  });
+
+  test.each([
+    'something a bit less formal',
+    'too formal',
+    'anything but formal',
+    'I hate formal shoes',
+    'I have shoes for work, I need something for winter',
+  ])('does not take what is not wanted: %s', (sentence) => {
+    expect(readPurposes(sentence).fields).toEqual([]);
+  });
+});
+
+test('an answer to a question with buttons', () => {
+  const feet = [['Left foot'], ['Right foot'], ['Both feet']];
+  expect(readChoice('the left one', feet)).toBe(0);
+  expect(readChoice('both', feet)).toBe(2);
+  expect(readChoice('left is 27', feet)).toBeNull();
+  expect(readChoice('American', [['UK'], ['US', 'American']])).toBe(1);
+  const shown = [0, 1, 2].map((index) => places(3, index));
+  expect(readChoice('the second one', shown)).toBe(1);
+  expect(readChoice('the last one', shown)).toBe(2);
 });

@@ -194,3 +194,31 @@ describe('a catalogue of the user’s own', () => {
     });
   });
 });
+
+describe('sizes that did not fit on the same last', () => {
+  const sizeOf = (more: Partial<Request>) =>
+    recommend(request(more)).suggestions.find(({ shoe }) => shoe.id === 'lestola-oxford');
+  const short = pair('Lestola', 'Oxford', 42, { length: 'short' });
+  const long = pair('Lestola', 'Derby', 43, { length: 'long' });
+
+  test('are not suggested, whatever the order of the pairs', () => {
+    expect(sizeOf({ pairs: [short, long] })?.size.value).toBe(42.5);
+    expect(sizeOf({ pairs: [long, short] })?.size.value).toBe(42.5);
+    const impossible = pair('Lestola', 'Derby', 42.5, { length: 'long' });
+    expect(sizeOf({ pairs: [short, impossible] })).toBeUndefined();
+  });
+
+  test('count also without the length of the foot', () => {
+    const other = pair('Someone', 'Else', 43, { length: 'right' });
+    const found = sizeOf({ feet: emptyFeet, pairs: [long, other] });
+    expect(found).toMatchObject({ size: { value: 42.5 }, agrees: false, sure: false });
+  });
+});
+
+test('a style is learned only when it is known which one was wrong', () => {
+  const orchard = demoCatalogue.shoes.find(({ id }) => id === 'rantti-orchard')!;
+  expect(learn([], orchard, 'style')).toEqual([]);
+  expect(learn([], orchard, 'style', 'brogue')).toEqual([
+    { kind: 'style', value: 'brogue', times: 1 },
+  ]);
+});
