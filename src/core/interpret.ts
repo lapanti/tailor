@@ -13,12 +13,13 @@ import type {
 import { phraseBook, tokenise, type Token } from './words';
 
 /**
- * Turns a sentence into the fields of one screen, with rules only. A sentence is understood when every
- * word of it is explained. One strange word may turn the meaning around ("not too tight"), so then
+ * Turns a sentence into the fields of one screen, with rules only. The user always checks the fields,
+ * so a strange word does not matter unless it may turn the meaning around ("not too tight"). Then
  * nothing uncertain is filled in and the caller may ask a language model or the user.
  */
 export type Reading<Fields> =
-  | { status: 'understood'; fields: Fields }
+  /** `ignored` are words that the rules do not know and that looked harmless. */
+  | { status: 'understood'; fields: Fields; ignored: string[] }
   /** The words are clear but something is missing. `fields` is safe to show. */
   | { status: 'ask'; ask: Ask; fields: Fields }
   /** `fields` has only what is certain whatever the other words mean. */
@@ -35,6 +36,11 @@ const common = fillers(
 
 const without = (tokens: Token[], ...sets: Set<string>[]) =>
   tokens.filter((token) => !('word' in token && sets.some((set) => set.has(token.word))));
+
+/** Words that can turn a sentence around or compare two things. The rules do not guess around them. */
+const turning =
+  'not no never nothing none neither nor without except unless if other another than instead before ' +
+  'previously half double twice sorry wait actually mean same different difference';
 
 const show = (token: Token) => ('word' in token ? token.word : String(token.number));
 
@@ -98,8 +104,10 @@ const feetWord = phraseBook<
   each: { side: 'both' },
   long: { before: 'length' },
   'in length': { before: 'length' },
+  'heel to toe': { before: 'length' },
   wide: { before: 'width' },
   across: { before: 'width' },
+  broad: { before: 'width' },
   'in width': { before: 'width' },
   length: { after: 'length' },
   width: { after: 'width' },
@@ -113,7 +121,9 @@ const feetWord = phraseBook<
 const feetFillers = fillers(
   'a an and the um uh so is it its i am are was my think say foot feet about',
 );
-const feetLateFillers = fillers('on in at for');
+const feetTurning = fillers(
+  `${turning} shorter longer bigger smaller wider narrower minus plus less more almost nearly between`,
+);
 
 type Item = { value: number; unit: Unit | null; dimension: Dimension | null; side: Said };
 type Said = Side | 'both' | null;
@@ -152,8 +162,7 @@ export function readFeet(sentence: string, focus?: FeetFocus): Reading<Measureme
     }
     const found = feetWord(tokens, at);
     if (!found) {
-      const leading = at === 0 && token.word === 'no';
-      if (!leading && !feetLateFillers.has(token.word)) strange.push(token.word);
+      if (!(at === 0 && token.word === 'no')) strange.push(token.word);
       at += 1;
       continue;
     }
@@ -164,8 +173,10 @@ export function readFeet(sentence: string, focus?: FeetFocus): Reading<Measureme
       if (!last || last.unit) return nothing(sentence.split(/\s+/));
       last.unit = value.unit;
     } else if ('before' in value) {
-      if (!last || last.dimension) return nothing(sentence.split(/\s+/));
-      last.dimension = value.before;
+      // "Across the widest part it's 10" says it before the number.
+      if (!last) dimension = value.before;
+      else if (last.dimension) return nothing(sentence.split(/\s+/));
+      else last.dimension = value.before;
     } else if ('after' in value) {
       dimension = value.after;
     } else if ('repair' in value) {
@@ -180,7 +191,7 @@ export function readFeet(sentence: string, focus?: FeetFocus): Reading<Measureme
       sideUsed = false;
     }
   }
-  if (strange.length > 0) return nothing(strange);
+  if (strange.some((word) => feetTurning.has(word))) return nothing(strange);
   if (items.length === 0 || !sideUsed || dimension) return nothing(sentence.split(/\s+/));
 
   for (const item of items) {
@@ -200,7 +211,7 @@ export function readFeet(sentence: string, focus?: FeetFocus): Reading<Measureme
   }
   return measured.list.some((item) => item.side === null)
     ? { status: 'ask', ask: 'side', fields: measured.list }
-    : { status: 'understood', fields: measured.list };
+    : { status: 'understood', fields: measured.list, ignored: strange };
 }
 
 /** A unit that was not said is accepted only when no other unit makes sense. */
@@ -255,7 +266,12 @@ const systems: Record<string, SizeSystem> = {
 };
 const pairFillers = fillers(
   'but bit slightly little too very really quite rather pretty just also still size sizes pair shoes ' +
-    'shoe feel feels across though',
+    'shoe feel feels across though also some wear own bought pairs when walk which',
+);
+// A strange word about the fit means that the rules missed something that matters.
+const pairTurning = fillers(
+  `${turning} toe toes heel heels width length left foot feet side sides instep hurt hurts pain painful ` +
+    'sore snug big small large roomy room smaller bigger wider narrower longer shorter tighter looser',
 );
 const slips = { heel: 'slips' } as const;
 const narrow = { width: 'narrow' } as const;
@@ -264,6 +280,17 @@ const fitWord = phraseBook<Partial<Fit> | 'good'>({
   narrow,
   'tight toes': narrow,
   'tight toe': narrow,
+  'toes hit': { length: 'short' },
+  'toes touch': { length: 'short' },
+  'good length': { length: 'right' },
+  'right length': { length: 'right' },
+  'good width': { width: 'right' },
+  'right width': { width: 'right' },
+  'fits like glove': 'good',
+  'fit like glove': 'good',
+  'tight width': narrow,
+  squeeze: narrow,
+  'squeeze feet': narrow,
   'pinch toes': narrow,
   'pinch toe': narrow,
   'pinches toes': narrow,
@@ -282,12 +309,15 @@ const fitWord = phraseBook<Partial<Fit> | 'good'>({
   'width perfect': { width: 'right' },
   'heel slips': slips,
   'heel slip': slips,
+  'heel lifts': slips,
+  'heel comes out': slips,
   'heels slip': slips,
   'slips heel': slips,
   'slip heel': slips,
   'heel loose': slips,
   'loose heel': slips,
   'heel rubs': { heel: 'rubs' },
+  'blisters heel': { heel: 'rubs' },
   'heels rub': { heel: 'rubs' },
   'rubs heel': { heel: 'rubs' },
   'rub heel': { heel: 'rubs' },
@@ -377,14 +407,15 @@ export function readPair(
     at += 1;
   }
 
-  if (strange.length > 0 || conflict || tokens.length === 0) {
+  const empty = Object.keys(fields).length === 0 && !good;
+  if (strange.some((word) => pairTurning.has(word) || /\d/.test(word)) || conflict || empty) {
     const { fit: _, ...certain } = fields;
     return { status: 'unsure', words: strange, fields: conflict ? {} : certain };
   }
   // "Fits well, but the heel slips": the exception wins.
   if (good) fields.fit = { length: 'right', width: 'right', ...fields.fit };
   if (fields.sizeNumber !== undefined) return { status: 'ask', ask: 'system', fields };
-  return { status: 'understood', fields };
+  return { status: 'understood', fields, ignored: strange };
 }
 
 function nameReader(names: Name[]) {
@@ -419,12 +450,22 @@ function nameReader(names: Name[]) {
 // What the shoes are for
 
 const purposeFillers = fillers(
-  'need want new shoes shoe pair some something find show looking look good wear also but them get buy',
+  'need want new shoes shoe pair some something find show looking look good wear also but them get buy or',
 );
+// "I already have winter boots" is not a wish for them.
+const purposeTurning = fillers(`${turning} already plenty enough`);
 const purposeWord = phraseBook<Purpose>({
   work: 'work',
   office: 'work',
   business: 'work',
+  job: 'work',
+  client: 'work',
+  clients: 'work',
+  meeting: 'work',
+  meetings: 'work',
+  interview: 'work',
+  interviews: 'work',
+  daily: 'everyday',
   'every day': 'everyday',
   everyday: 'everyday',
   casual: 'everyday',
@@ -434,13 +475,24 @@ const purposeWord = phraseBook<Purpose>({
   wedding: 'formal',
   weddings: 'formal',
   funeral: 'formal',
+  suit: 'formal',
+  'black tie': 'formal',
+  tuxedo: 'formal',
   party: 'formal',
   parties: 'formal',
   rain: 'rain',
   rainy: 'rain',
+  rains: 'rain',
+  raining: 'rain',
+  pouring: 'rain',
+  waterproof: 'rain',
+  puddles: 'rain',
   wet: 'rain',
   winter: 'winter',
   snow: 'winter',
+  snowy: 'winter',
+  ice: 'winter',
+  icy: 'winter',
 });
 
 export function readPurposes(sentence: string): Reading<Purpose[]> {
@@ -453,9 +505,22 @@ export function readPurposes(sentence: string): Reading<Purpose[]> {
     else strange.push(show(tokens[at]!));
     at = purpose?.next ?? at + 1;
   }
-  return strange.length > 0 || found.size === 0
+  return strange.some((word) => purposeTurning.has(word)) || found.size === 0
     ? { status: 'unsure', words: strange, fields: [] }
-    : { status: 'understood', fields: [...found] };
+    : { status: 'understood', fields: [...found], ignored: strange };
+}
+
+// The country
+
+const countryFillers = fillers('live living from country deliver send no yes home');
+
+/** Names are in the language of the app. Two countries in one sentence are none. */
+export function readCountry(sentence: string, names: Record<string, string>): string | null {
+  const tokens = without(tokenise(sentence), common, countryFillers);
+  const [token] = tokens;
+  if (tokens.length !== 1 || !token) return null;
+  const word = show(token);
+  return Object.keys(names).find((code) => names[code]!.toLowerCase() === word) ?? null;
 }
 
 // Turning down a suggestion
@@ -463,8 +528,12 @@ export function readPurposes(sentence: string): Reading<Purpose[]> {
 export type Rejection = { shoeId?: string; reason?: RejectReason; style?: Style };
 
 const rejectFillers = fillers(
-  'too bit little very really quite rather just looks look feels already one no suggestion shoe shoes ' +
-    'pair because',
+  'too bit little very really quite rather just looks look feels no suggestion shoe shoes pair because',
+);
+// Praise may be about another pair than the blame.
+const rejectTurning = fillers(
+  `${turning} like love prefer keep fine good great perfect problem both all either others most least ` +
+    'many enough plenty cheap cheaper',
 );
 const styleNames: Record<string, Style> = {
   oxford: 'oxford',
@@ -482,6 +551,11 @@ const styleWord = phraseBook(styleNames);
 const dislike = phraseBook<true>({
   'do not like': true,
   'did not like': true,
+  'do not want': true,
+  'can not stand': true,
+  'not keen': true,
+  'not fan': true,
+  'not into': true,
   hate: true,
   dislike: true,
   'no more': true,
@@ -491,8 +565,11 @@ const reasonWord = phraseBook<RejectReason>({
   expensive: 'price',
   pricey: 'price',
   dear: 'price',
-  'costs much': 'price',
+  costs: 'price',
+  cost: 'price',
+  money: 'price',
   style: 'style',
+  'not style': 'style',
   dainty: 'style',
   chunky: 'style',
   plain: 'style',
@@ -507,17 +584,59 @@ const reasonWord = phraseBook<RejectReason>({
   glossy: 'finish',
   pointy: 'toe',
   pointed: 'toe',
+  toe: 'toe',
+  toes: 'toe',
+  'shape toe': 'toe',
   own: 'own',
+  'already have': 'own',
+  'have already': 'own',
+  'already got': 'own',
+  'got already': 'own',
 });
-const placeWord = phraseBook<number>({ first: 0, second: 1, third: 2, middle: 1 });
-const rejectWord = phraseBook<true>({ reject: true, 'not me': true, remove: true });
+/** What can be disliked by name. Without "I don't like" these may only say which pair is meant. */
+const lookWord = phraseBook<RejectReason>({
+  black: 'colour',
+  brown: 'colour',
+  tan: 'colour',
+  burgundy: 'colour',
+  navy: 'colour',
+  suede: 'finish',
+  matte: 'finish',
+  polished: 'finish',
+});
+const placePhrase = phraseBook<number>({
+  first: 0,
+  second: 1,
+  third: 2,
+  middle: 1,
+  last: -1,
+  'number 1': 0,
+  'number 2': 1,
+  'number 3': 2,
+});
+const placeWord = (tokens: Token[], at: number) =>
+  placePhrase(
+    tokens.map((token) => ({ word: show(token) })),
+    at,
+  );
+const rejectWord = phraseBook<true>({
+  reject: true,
+  'not me': true,
+  remove: true,
+  'get rid': true,
+  drop: true,
+  'take away': true,
+  skip: true,
+});
+
+const not = phraseBook<true>({ not: true });
 
 export function readRejection(
   sentence: string,
   shown: Shoe[],
   focusId?: string,
 ): Reading<Rejection> {
-  const rejectCommon = new Set([...common].filter((word) => word !== 'me'));
+  const rejectCommon = new Set([...common].filter((word) => !['me', 'have', 'got'].includes(word)));
   const tokens = without(tokenise(sentence), rejectCommon, rejectFillers);
   // "Not that one" says no more than the button does.
   if (tokens.length === 1 && show(tokens[0]!) === 'not') tokens[0] = { word: 'reject' };
@@ -527,6 +646,9 @@ export function readRejection(
   const strange: string[] = [];
   let style: Style | undefined;
   let place = false;
+  let rejected = false;
+  // A name or a place that fits none of the pairs, or more than one.
+  let lost = false;
 
   for (let at = 0; at < tokens.length;) {
     const name = nameAt(tokens, at);
@@ -536,16 +658,16 @@ export function readRejection(
           shoe.brand === name.value.brand && (!name.value.model || shoe.model === name.value.model),
       );
       if (same.length === 1) targets.add(same[0]!.id);
-      else strange.push(name.value.brand);
+      else lost = true;
       at = name.next;
       continue;
     }
     const where = placeWord(tokens, at);
     if (where) {
-      const shoe = shown[where.value];
+      const shoe = shown.at(where.value);
       place = true;
       if (shoe) targets.add(shoe.id);
-      else strange.push(show(tokens[at]!));
+      else lost = true;
       at = where.next;
       continue;
     }
@@ -561,18 +683,28 @@ export function readRejection(
     if (kind) {
       const same = shown.filter((shoe) => shoe.styles.includes(kind.value));
       if (same.length === 1) targets.add(same[0]!.id);
-      else strange.push(show(tokens[at]!));
+      else lost = true;
       at = kind.next;
       continue;
     }
-    const reason = verb ? reasonWord(tokens, verb.next) : reasonWord(tokens, at);
+    const reason = verb
+      ? (reasonWord(tokens, verb.next) ?? lookWord(tokens, verb.next))
+      : reasonWord(tokens, at);
     if (reason) {
       reasons.add(reason.value);
       at = reason.next;
       continue;
     }
-    const reject = rejectWord(tokens, at);
-    if (reject) {
+    const reject = rejectWord(tokens, at) ?? verb ?? not(tokens, at);
+    // "Not the first one", "I don't like the first one" and "I don't want that".
+    const aimed =
+      reject &&
+      (reject.next === tokens.length ||
+        nameAt(tokens, reject.next) ||
+        placeWord(tokens, reject.next) ||
+        rejectWord(tokens, at));
+    if (reject && aimed) {
+      rejected = true;
       at = reject.next;
       continue;
     }
@@ -580,7 +712,9 @@ export function readRejection(
     at += 1;
   }
 
-  if (strange.length > 0 || targets.size > 1 || reasons.size > 1 || tokens.length === 0) {
+  const unclear = lost || strange.some((word) => rejectTurning.has(word) || word === '1');
+  const empty = targets.size === 0 && reasons.size === 0 && !rejected;
+  if (unclear || empty || targets.size > 1 || reasons.size > 1) {
     return { status: 'unsure', words: strange, fields: {} };
   }
   const reason = [...reasons][0];
@@ -602,5 +736,5 @@ export function readRejection(
   if (style && !shoe?.styles.includes(style))
     return { status: 'unsure', words: [style], fields: {} };
   if (!reason) return { status: 'ask', ask: 'why', fields };
-  return { status: 'understood', fields };
+  return { status: 'understood', fields, ignored: strange };
 }

@@ -56,7 +56,7 @@ describe('feet', () => {
       [length('left', 271), width('left', 103), length('right', 274), width('right', 104)],
     ],
   ])('%s', (sentence, focus, fields) => {
-    expect(readFeet(sentence, focus)).toEqual({ status: 'understood', fields });
+    expect(readFeet(sentence, focus)).toMatchObject({ status: 'understood', fields });
   });
 
   test.each([
@@ -129,13 +129,21 @@ describe('a pair', () => {
       { fit: { length: 'right', width: 'right', heel: 'slips' } },
     ],
   ])('%s', (sentence, fields) => {
-    expect(readPair(sentence, names)).toEqual({ status: 'understood', fields });
+    expect(readPair(sentence, names)).toMatchObject({ status: 'understood', fields });
+  });
+
+  test('says which words it did not know', () => {
+    expect(readPair('the low key ones, UK nine', names)).toEqual({
+      status: 'understood',
+      fields: { size: { system: 'UK', value: 9 } },
+      ignored: ['low', 'key', 'ones'],
+    });
   });
 
   test('takes a correction', () => {
     expect(
       readPair('it was the Oxford, not the Boot', names, { brand: 'Kaarna', model: 'Boot' }),
-    ).toEqual({ status: 'understood', fields: { brand: 'Lestola', model: 'Oxford' } });
+    ).toMatchObject({ status: 'understood', fields: { brand: 'Lestola', model: 'Oxford' } });
   });
 
   test('asks for the system of a size that could be British or American', () => {
@@ -150,7 +158,6 @@ describe('a pair', () => {
     ["they're not too tight", {}],
     ['great for an hour, then my little toe starts to complain', {}],
     ["the length's spot on but I need a thick sock to fill them", {}],
-    ['the low key ones, UK nine', { size: { system: 'UK', value: 9 } }],
     ['my Lestola 1880s, UK nine, tight', { brand: 'Lestola', size: { system: 'UK', value: 9 } }],
     ['too long and too short', {}],
     ['Lestola Oxford and Kaarna Boot in 43', {}],
@@ -172,7 +179,7 @@ describe('purpose', () => {
     ['I need new shoes for work.', ['work']],
     ['something for weddings, but I also need to wear them to the office', ['formal', 'work']],
   ])('%s', (sentence, fields) => {
-    expect(readPurposes(sentence)).toEqual({ status: 'understood', fields });
+    expect(readPurposes(sentence)).toMatchObject({ status: 'understood', fields });
   });
 
   test.each([
@@ -200,7 +207,7 @@ describe('turning down', () => {
     ['the second one is too expensive', undefined, { shoeId: 'lestola-derby', reason: 'price' }],
     ['I already own the Pohjanen Penny', undefined, { shoeId: 'pohjanen-penny', reason: 'own' }],
   ])('%s', (sentence, focus, fields) => {
-    expect(readRejection(sentence, shown, focus)).toEqual({ status: 'understood', fields });
+    expect(readRejection(sentence, shown, focus)).toMatchObject({ status: 'understood', fields });
   });
 
   test('asks which one and why', () => {
@@ -209,7 +216,7 @@ describe('turning down', () => {
       ask: 'which',
       fields: { reason: 'finish' },
     });
-    expect(readRejection('not the first one', shown).status).toBe('unsure');
+    expect(readRejection('not the first one', shown)).toMatchObject({ status: 'ask', ask: 'why' });
     expect(readRejection('the first one is not for me', shown)).toMatchObject({
       ask: 'why',
       fields: { shoeId: 'rantti-orchard' },

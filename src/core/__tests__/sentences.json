@@ -1,0 +1,1212 @@
+[
+  {
+    "screen": "feet",
+    "text": "my left foot is 27.2 centimetres long and the right one is 27.5",
+    "expected": [
+      { "side": "left", "dimension": "length", "millimetres": 272 },
+      { "side": "right", "dimension": "length", "millimetres": 275 }
+    ]
+  },
+  {
+    "screen": "feet",
+    "text": "um left foot twenty six and a half centimetres long ten wide",
+    "expected": [
+      { "side": "left", "dimension": "length", "millimetres": 265 },
+      { "side": "left", "dimension": "width", "millimetres": 100 }
+    ]
+  },
+  {
+    "screen": "feet",
+    "text": "both feet are 28 cm long and 10.5 cm wide",
+    "expected": [
+      { "side": "both", "dimension": "length", "millimetres": 280 },
+      { "side": "both", "dimension": "width", "millimetres": 105 }
+    ]
+  },
+  {
+    "screen": "feet",
+    "text": "okay so the right foot length is 268 millimetres and the width is 102 millimetres",
+    "expected": [
+      { "side": "right", "dimension": "length", "millimetres": 268 },
+      { "side": "right", "dimension": "width", "millimetres": 102 }
+    ]
+  },
+  {
+    "screen": "feet",
+    "text": "Left is 25.9 long, 9.8 wide. Right is 26.1 long, 9.9 wide.",
+    "expected": [
+      { "side": "left", "dimension": "length", "millimetres": 259 },
+      { "side": "left", "dimension": "width", "millimetres": 98 },
+      { "side": "right", "dimension": "length", "millimetres": 261 },
+      { "side": "right", "dimension": "width", "millimetres": 99 }
+    ]
+  },
+  {
+    "screen": "feet",
+    "text": "right foot twenty nine point three centimeters in length",
+    "expected": [{ "side": "right", "dimension": "length", "millimetres": 293 }]
+  },
+  {
+    "screen": "feet",
+    "text": "the width of my left foot is ten point four and the right is ten point six",
+    "expected": [
+      { "side": "left", "dimension": "width", "millimetres": 104 },
+      { "side": "right", "dimension": "width", "millimetres": 106 }
+    ]
+  },
+  {
+    "screen": "feet",
+    "text": "I measured them last night and they're both 27 centimetres from heel to toe",
+    "expected": [{ "side": "both", "dimension": "length", "millimetres": 270 }]
+  },
+  {
+    "screen": "feet",
+    "text": "left 26.5 right 26.8",
+    "expected": [
+      { "side": "left", "dimension": "length", "millimetres": 265 },
+      { "side": "right", "dimension": "length", "millimetres": 268 }
+    ]
+  },
+  {
+    "screen": "feet",
+    "text": "so my right foot it is thirty centimetres long and eleven and a half centimetres broad",
+    "expected": [
+      { "side": "right", "dimension": "length", "millimetres": 300 },
+      { "side": "right", "dimension": "width", "millimetres": 115 }
+    ]
+  },
+  {
+    "screen": "feet",
+    "text": "length is 27.4 on the left and 27.1 on the right",
+    "expected": [
+      { "side": "left", "dimension": "length", "millimetres": 274 },
+      { "side": "right", "dimension": "length", "millimetres": 271 }
+    ]
+  },
+  {
+    "screen": "feet",
+    "text": "yeah each foot is about 10 centimeters across at the widest point",
+    "expected": [{ "side": "both", "dimension": "width", "millimetres": 100 }]
+  },
+  {
+    "screen": "feet",
+    "text": "left foot is 27 no sorry 26.7 centimetres long",
+    "expected": [{ "side": "left", "dimension": "length", "millimetres": 267 }]
+  },
+  {
+    "screen": "feet",
+    "text": "my left is 28 centimetres long and the right is half a centimetre shorter",
+    "expected": [
+      { "side": "left", "dimension": "length", "millimetres": 280 },
+      { "side": "right", "dimension": "length", "millimetres": 275 }
+    ]
+  },
+  {
+    "screen": "feet",
+    "text": "the right one's 26.9 long and the other one's 27.3",
+    "expected": [
+      { "side": "right", "dimension": "length", "millimetres": 269 },
+      { "side": "left", "dimension": "length", "millimetres": 273 }
+    ]
+  },
+  {
+    "screen": "feet",
+    "text": "it's not the left that's 27.5 long it's the right, the left is 27 exactly",
+    "expected": [
+      { "side": "right", "dimension": "length", "millimetres": 275 },
+      { "side": "left", "dimension": "length", "millimetres": 270 }
+    ]
+  },
+  {
+    "screen": "feet",
+    "text": "um it's 27.8 centimetres long",
+    "expected": [{ "side": null, "dimension": "length", "millimetres": 278 }]
+  },
+  {
+    "screen": "feet",
+    "text": "my left foot is a bit bigger than my right I think",
+    "expected": []
+  },
+  {
+    "screen": "feet",
+    "text": "I don't know in centimetres, I normally just take a 43",
+    "expected": []
+  },
+  {
+    "screen": "feet",
+    "text": "one of them is ten point two wide, can't remember which one",
+    "expected": [{ "side": null, "dimension": "width", "millimetres": 102 }]
+  },
+  {
+    "screen": "pair",
+    "text": "I've got a pair of Lestola Oxfords in a UK 9 and they fit well",
+    "expected": {
+      "brand": "Lestola",
+      "model": "Oxford",
+      "size": { "system": "UK", "value": 9 },
+      "fit": { "length": "right", "width": "right" }
+    }
+  },
+  {
+    "screen": "pair",
+    "text": "Kaarna Boot size 44 a little too long but the width is fine",
+    "expected": {
+      "brand": "Kaarna",
+      "model": "Boot",
+      "size": { "system": "EU", "value": 44 },
+      "fit": { "length": "long", "width": "right" }
+    }
+  },
+  {
+    "screen": "pair",
+    "text": "um the Rantti Clerk in forty two and a half, it's too narrow",
+    "expected": {
+      "brand": "Rantti",
+      "model": "Clerk",
+      "size": { "system": "EU", "value": 42.5 },
+      "fit": { "width": "narrow" }
+    }
+  },
+  {
+    "screen": "pair",
+    "text": "Pohjanen Penny US 10 and my heel slips",
+    "expected": {
+      "brand": "Pohjanen",
+      "model": "Penny",
+      "size": { "system": "US", "value": 10 },
+      "fit": { "heel": "slips" }
+    }
+  },
+  {
+    "screen": "pair",
+    "text": "I own the Lestola Derby in size 43 and the length is right but they're tight across the front",
+    "expected": {
+      "brand": "Lestola",
+      "model": "Derby",
+      "size": { "system": "EU", "value": 43 },
+      "fit": { "length": "right", "width": "narrow" }
+    }
+  },
+  {
+    "screen": "pair",
+    "text": "it's a Kaarna Boot UK eight and a half and it rubs my heel",
+    "expected": {
+      "brand": "Kaarna",
+      "model": "Boot",
+      "size": { "system": "UK", "value": 8.5 },
+      "fit": { "heel": "rubs" }
+    }
+  },
+  {
+    "screen": "pair",
+    "text": "My Rantti Clerks are EU 41, they're too short for me",
+    "expected": {
+      "brand": "Rantti",
+      "model": "Clerk",
+      "size": { "system": "EU", "value": 41 },
+      "fit": { "length": "short" }
+    }
+  },
+  {
+    "screen": "pair",
+    "text": "I wear a US eleven in the Lestola Oxford and it's too wide",
+    "expected": {
+      "brand": "Lestola",
+      "model": "Oxford",
+      "size": { "system": "US", "value": 11 },
+      "fit": { "width": "wide" }
+    }
+  },
+  {
+    "screen": "pair",
+    "text": "so I have the Pohjanen Penny in size forty five, fits well",
+    "expected": {
+      "brand": "Pohjanen",
+      "model": "Penny",
+      "size": { "system": "EU", "value": 45 },
+      "fit": { "length": "right", "width": "right" }
+    }
+  },
+  {
+    "screen": "pair",
+    "text": "Lestola Derby, American size 9.5, too wide and the heel slips a bit when I walk",
+    "expected": {
+      "brand": "Lestola",
+      "model": "Derby",
+      "size": { "system": "US", "value": 9.5 },
+      "fit": { "width": "wide", "heel": "slips" }
+    }
+  },
+  {
+    "screen": "pair",
+    "text": "the shoes I use most are Rantti Clerk, European 46, good length, good width, and the heel is good also",
+    "expected": {
+      "brand": "Rantti",
+      "model": "Clerk",
+      "size": { "system": "EU", "value": 46 },
+      "fit": { "length": "right", "width": "right", "heel": "right" }
+    }
+  },
+  {
+    "screen": "pair",
+    "text": "Kaarna Boot in a ten UK, toes hit the front so they're too short",
+    "expected": {
+      "brand": "Kaarna",
+      "model": "Boot",
+      "size": { "system": "UK", "value": 10 },
+      "fit": { "length": "short" }
+    }
+  },
+  {
+    "screen": "pair",
+    "text": "Lestola Oxford size 43 and they're not too narrow, they're actually too wide",
+    "expected": {
+      "brand": "Lestola",
+      "model": "Oxford",
+      "size": { "system": "EU", "value": 43 },
+      "fit": { "width": "wide" }
+    }
+  },
+  {
+    "screen": "pair",
+    "text": "I had the Lestola Derby before but what I've got now is the Kaarna Boot in 42 and it fits well",
+    "expected": {
+      "brand": "Kaarna",
+      "model": "Boot",
+      "size": { "system": "EU", "value": 42 },
+      "fit": { "length": "right", "width": "right" }
+    }
+  },
+  {
+    "screen": "pair",
+    "text": "Rantti Clerk in a 44, no wait 43, and they fit like a glove",
+    "expected": {
+      "brand": "Rantti",
+      "model": "Clerk",
+      "size": { "system": "EU", "value": 43 },
+      "fit": { "length": "right", "width": "right" }
+    }
+  },
+  {
+    "screen": "pair",
+    "text": "Pohjanen Penny UK 8, the heel doesn't slip at all but my little toes are getting crushed from the sides",
+    "expected": {
+      "brand": "Pohjanen",
+      "model": "Penny",
+      "size": { "system": "UK", "value": 8 },
+      "fit": { "width": "narrow" }
+    }
+  },
+  {
+    "screen": "pair",
+    "text": "I've got some Lestolas in a 43",
+    "expected": { "brand": "Lestola", "size": { "system": "EU", "value": 43 } }
+  },
+  {
+    "screen": "pair",
+    "text": "the Kaarna Boot, I think it's a nine, fits well",
+    "expected": {
+      "brand": "Kaarna",
+      "model": "Boot",
+      "size": { "system": null, "value": 9 },
+      "fit": { "length": "right", "width": "right" }
+    }
+  },
+  {
+    "screen": "pair",
+    "text": "um they're size 44 and a bit too long, can't remember what they're called",
+    "expected": { "size": { "system": "EU", "value": 44 }, "fit": { "length": "long" } }
+  },
+  {
+    "screen": "pair",
+    "text": "Rantti Clerk but I don't know the size, the label's worn off",
+    "expected": { "brand": "Rantti", "model": "Clerk" }
+  },
+  { "screen": "purpose", "text": "I need something for the office", "expected": ["work"] },
+  { "screen": "purpose", "text": "just everyday shoes really", "expected": ["everyday"] },
+  {
+    "screen": "purpose",
+    "text": "my brother's getting married in June so I need shoes for the wedding",
+    "expected": ["formal"]
+  },
+  { "screen": "purpose", "text": "something that can handle the rain", "expected": ["rain"] },
+  { "screen": "purpose", "text": "I want winter shoes for snow and ice", "expected": ["winter"] },
+  {
+    "screen": "purpose",
+    "text": "um mostly for work but also for weekends, like everyday use",
+    "expected": ["work", "everyday"]
+  },
+  {
+    "screen": "purpose",
+    "text": "I walk to work and it rains a lot here so work and rain",
+    "expected": ["work", "rain"]
+  },
+  {
+    "screen": "purpose",
+    "text": "need a pair to go with a black tie suit",
+    "expected": ["formal"]
+  },
+  {
+    "screen": "purpose",
+    "text": "I am looking for warm shoes for the winter",
+    "expected": ["winter"]
+  },
+  { "screen": "purpose", "text": "something I can wear every day", "expected": ["everyday"] },
+  {
+    "screen": "purpose",
+    "text": "shoes for client meetings and uh formal dinners",
+    "expected": ["work", "formal"]
+  },
+  { "screen": "purpose", "text": "wet weather and winter, both", "expected": ["rain", "winter"] },
+  {
+    "screen": "purpose",
+    "text": "not for work, I've got plenty of those, just for everyday",
+    "expected": ["everyday"]
+  },
+  {
+    "screen": "purpose",
+    "text": "something for work but nothing too formal",
+    "expected": ["work"]
+  },
+  {
+    "screen": "purpose",
+    "text": "I've already got winter boots so what I'm after is something for rainy days",
+    "expected": ["rain"]
+  },
+  {
+    "screen": "purpose",
+    "text": "I want a real workhorse, something for everyday that'll take a beating",
+    "expected": ["everyday"]
+  },
+  { "screen": "purpose", "text": "I don't really know yet, just having a look", "expected": [] },
+  { "screen": "purpose", "text": "um something nice and comfortable", "expected": [] },
+  { "screen": "purpose", "text": "brown ones, like the ones my mate has", "expected": [] },
+  {
+    "screen": "purpose",
+    "text": "my old ones fell apart so I need, uh, I need new ones",
+    "expected": []
+  },
+  {
+    "screen": "reject",
+    "text": "the Rantti Orchard is too expensive",
+    "expected": { "shoe": "rantti-orchard", "reason": "price" }
+  },
+  {
+    "screen": "reject",
+    "text": "I already own the Lestola Derby",
+    "expected": { "shoe": "lestola-derby", "reason": "own" }
+  },
+  {
+    "screen": "reject",
+    "text": "not the Pohjanen Penny, I don't like loafers",
+    "expected": { "shoe": "pohjanen-penny", "reason": "style" }
+  },
+  {
+    "screen": "reject",
+    "text": "the first one's too shiny for me",
+    "expected": { "shoe": "rantti-orchard", "reason": "finish" }
+  },
+  {
+    "screen": "reject",
+    "text": "um get rid of the second one I don't want brown",
+    "expected": { "shoe": "lestola-derby", "reason": "colour" }
+  },
+  {
+    "screen": "reject",
+    "text": "the last one, I don't like the shape of the toe",
+    "expected": { "shoe": "pohjanen-penny", "reason": "toe" }
+  },
+  {
+    "screen": "reject",
+    "text": "no to the Lestola, 295 euros is too much money",
+    "expected": { "shoe": "lestola-derby", "reason": "price" }
+  },
+  {
+    "screen": "reject",
+    "text": "I don't like the color of the Rantti",
+    "expected": { "shoe": "rantti-orchard", "reason": "colour" }
+  },
+  {
+    "screen": "reject",
+    "text": "the loafer's out, I can't stand suede",
+    "expected": { "shoe": "pohjanen-penny", "reason": "finish" }
+  },
+  {
+    "screen": "reject",
+    "text": "the third one I have already at home",
+    "expected": { "shoe": "pohjanen-penny", "reason": "own" }
+  },
+  {
+    "screen": "reject",
+    "text": "the toe on the Rantti Orchard is too pointy",
+    "expected": { "shoe": "rantti-orchard", "reason": "toe" }
+  },
+  {
+    "screen": "reject",
+    "text": "drop the Lestola Derby, it's just not my style",
+    "expected": { "shoe": "lestola-derby", "reason": "style" }
+  },
+  {
+    "screen": "reject",
+    "text": "I like the Lestola and the Penny but the Rantti costs too much",
+    "expected": { "shoe": "rantti-orchard", "reason": "price" }
+  },
+  {
+    "screen": "reject",
+    "text": "the price is fine on the Pohjanen it's the colour I don't like",
+    "expected": { "shoe": "pohjanen-penny", "reason": "colour" }
+  },
+  {
+    "screen": "reject",
+    "text": "the Lestola Derby costs an arm and a leg",
+    "expected": { "shoe": "lestola-derby", "reason": "price" }
+  },
+  {
+    "screen": "reject",
+    "text": "take away the most expensive one, I'm not paying that",
+    "expected": { "shoe": "lestola-derby", "reason": "price" }
+  },
+  {
+    "screen": "reject",
+    "text": "that one's too expensive",
+    "expected": { "shoe": null, "reason": "price" }
+  },
+  {
+    "screen": "reject",
+    "text": "not the Rantti Orchard",
+    "expected": { "shoe": "rantti-orchard", "reason": null }
+  },
+  {
+    "screen": "reject",
+    "text": "I don't like the tan one",
+    "expected": { "shoe": null, "reason": null }
+  },
+  {
+    "screen": "reject",
+    "text": "um no, I don't want that",
+    "expected": { "shoe": null, "reason": null }
+  },
+  {
+    "screen": "feet",
+    "text": "left foot is 27.5 centimetres long and 10 wide",
+    "expected": [
+      { "side": "left", "dimension": "length", "millimetres": 275 },
+      { "side": "left", "dimension": "width", "millimetres": 100 }
+    ]
+  },
+  {
+    "screen": "feet",
+    "text": "right one's twenty six point eight",
+    "expected": [{ "side": "right", "dimension": "length", "millimetres": 268 }]
+  },
+  {
+    "screen": "feet",
+    "text": "okay so the left is 28 long and the right is 28.3",
+    "expected": [
+      { "side": "left", "dimension": "length", "millimetres": 280 },
+      { "side": "right", "dimension": "length", "millimetres": 283 }
+    ]
+  },
+  {
+    "screen": "feet",
+    "text": "both feet are 26 cm",
+    "expected": [{ "side": "both", "dimension": "length", "millimetres": 260 }]
+  },
+  {
+    "screen": "feet",
+    "text": "um left foot twenty seven centimetres right foot twenty seven and a half",
+    "expected": [
+      { "side": "left", "dimension": "length", "millimetres": 270 },
+      { "side": "right", "dimension": "length", "millimetres": 275 }
+    ]
+  },
+  {
+    "screen": "feet",
+    "text": "my right foot measures 292 millimetres in length",
+    "expected": [{ "side": "right", "dimension": "length", "millimetres": 292 }]
+  },
+  {
+    "screen": "feet",
+    "text": "the width of my left foot is 10.4 cm",
+    "expected": [{ "side": "left", "dimension": "width", "millimetres": 104 }]
+  },
+  {
+    "screen": "feet",
+    "text": "they're both ten and a half centimetres wide",
+    "expected": [{ "side": "both", "dimension": "width", "millimetres": 105 }]
+  },
+  {
+    "screen": "feet",
+    "text": "left 25.9 by 9.7 right 26.1 by 9.8",
+    "expected": [
+      { "side": "left", "dimension": "length", "millimetres": 259 },
+      { "side": "left", "dimension": "width", "millimetres": 97 },
+      { "side": "right", "dimension": "length", "millimetres": 261 },
+      { "side": "right", "dimension": "width", "millimetres": 98 }
+    ]
+  },
+  {
+    "screen": "feet",
+    "text": "I got thirty centimeters on the right and twenty nine point six on the left",
+    "expected": [
+      { "side": "right", "dimension": "length", "millimetres": 300 },
+      { "side": "left", "dimension": "length", "millimetres": 296 }
+    ]
+  },
+  {
+    "screen": "feet",
+    "text": "across the widest part it's eleven centimetres on the left and eleven point two on the right",
+    "expected": [
+      { "side": "left", "dimension": "width", "millimetres": 110 },
+      { "side": "right", "dimension": "width", "millimetres": 112 }
+    ]
+  },
+  {
+    "screen": "feet",
+    "text": "my left foot has length 27 comma 3 centimeters",
+    "expected": [{ "side": "left", "dimension": "length", "millimetres": 273 }]
+  },
+  {
+    "screen": "feet",
+    "text": "length of the right foot 24.8 width 9.3",
+    "expected": [
+      { "side": "right", "dimension": "length", "millimetres": 248 },
+      { "side": "right", "dimension": "width", "millimetres": 93 }
+    ]
+  },
+  {
+    "screen": "feet",
+    "text": "from heel to toe the left one is 283 mil and it's 108 mil across",
+    "expected": [
+      { "side": "left", "dimension": "length", "millimetres": 283 },
+      { "side": "left", "dimension": "width", "millimetres": 108 }
+    ]
+  },
+  {
+    "screen": "feet",
+    "text": "yeah both are twenty eight and a half long and ten point six wide",
+    "expected": [
+      { "side": "both", "dimension": "length", "millimetres": 285 },
+      { "side": "both", "dimension": "width", "millimetres": 106 }
+    ]
+  },
+  {
+    "screen": "feet",
+    "text": "right foot is about 9.9 centimeters wide",
+    "expected": [{ "side": "right", "dimension": "width", "millimetres": 99 }]
+  },
+  {
+    "screen": "feet",
+    "text": "so I measured the left at 26.4 and then the right at 26.7 centimetres",
+    "expected": [
+      { "side": "left", "dimension": "length", "millimetres": 264 },
+      { "side": "right", "dimension": "length", "millimetres": 267 }
+    ]
+  },
+  {
+    "screen": "feet",
+    "text": "each foot is thirty point five centimetres long",
+    "expected": [{ "side": "both", "dimension": "length", "millimetres": 305 }]
+  },
+  {
+    "screen": "feet",
+    "text": "left foot is 27 no sorry 27.4 centimetres",
+    "expected": [{ "side": "left", "dimension": "length", "millimetres": 274 }]
+  },
+  {
+    "screen": "feet",
+    "text": "the left is 28 centimetres and the right one is half a centimetre longer",
+    "expected": [
+      { "side": "left", "dimension": "length", "millimetres": 280 },
+      { "side": "right", "dimension": "length", "millimetres": 285 }
+    ]
+  },
+  {
+    "screen": "feet",
+    "text": "right foot 26.2 wait that was the left one the right is 26.5",
+    "expected": [
+      { "side": "left", "dimension": "length", "millimetres": 262 },
+      { "side": "right", "dimension": "length", "millimetres": 265 }
+    ]
+  },
+  {
+    "screen": "feet",
+    "text": "left is 27.8 long 10.2 wide and the right is exactly the same",
+    "expected": [
+      { "side": "left", "dimension": "length", "millimetres": 278 },
+      { "side": "left", "dimension": "width", "millimetres": 102 },
+      { "side": "right", "dimension": "length", "millimetres": 278 },
+      { "side": "right", "dimension": "width", "millimetres": 102 }
+    ]
+  },
+  {
+    "screen": "feet",
+    "text": "my right foot isn't 29 like I always thought it's actually 28.6",
+    "expected": [{ "side": "right", "dimension": "length", "millimetres": 286 }]
+  },
+  {
+    "screen": "feet",
+    "text": "the right is 27 long and the left is three millimetres shorter",
+    "expected": [
+      { "side": "right", "dimension": "length", "millimetres": 270 },
+      { "side": "left", "dimension": "length", "millimetres": 267 }
+    ]
+  },
+  {
+    "screen": "feet",
+    "text": "uh twenty seven point two",
+    "expected": [{ "side": null, "dimension": "length", "millimetres": 272 }]
+  },
+  {
+    "screen": "feet",
+    "text": "one of them is a bit longer than the other but I haven't got a tape measure here",
+    "expected": []
+  },
+  {
+    "screen": "feet",
+    "text": "10.1 centimetres wide",
+    "expected": [{ "side": null, "dimension": "width", "millimetres": 101 }]
+  },
+  { "screen": "feet", "text": "I usually take a size 44 if that helps", "expected": [] },
+  {
+    "screen": "feet",
+    "text": "the left is somewhere between 26 and 28 I couldn't really see the line",
+    "expected": []
+  },
+  {
+    "screen": "feet",
+    "text": "left foot is pretty wide and the length is 28.1",
+    "expected": [{ "side": "left", "dimension": "length", "millimetres": 281 }]
+  },
+  {
+    "screen": "pair",
+    "text": "I've got the Lestola Oxford in a 43 and it fits well",
+    "expected": {
+      "brand": "Lestola",
+      "model": "Oxford",
+      "size": { "system": "EU", "value": 43 },
+      "fit": { "length": "right", "width": "right" }
+    }
+  },
+  {
+    "screen": "pair",
+    "text": "Kaarna Boot size 44 a bit too narrow",
+    "expected": {
+      "brand": "Kaarna",
+      "model": "Boot",
+      "size": { "system": "EU", "value": 44 },
+      "fit": { "width": "narrow" }
+    }
+  },
+  {
+    "screen": "pair",
+    "text": "my Rantti Clerks are UK 9 and the heel slips",
+    "expected": {
+      "brand": "Rantti",
+      "model": "Clerk",
+      "size": { "system": "UK", "value": 9 },
+      "fit": { "heel": "slips" }
+    }
+  },
+  {
+    "screen": "pair",
+    "text": "Pohjanen Penny in US ten and a half they're too long for me",
+    "expected": {
+      "brand": "Pohjanen",
+      "model": "Penny",
+      "size": { "system": "US", "value": 10.5 },
+      "fit": { "length": "long" }
+    }
+  },
+  {
+    "screen": "pair",
+    "text": "um I own a pair of Lestola Derby forty two and a half and they fit great",
+    "expected": {
+      "brand": "Lestola",
+      "model": "Derby",
+      "size": { "system": "EU", "value": 42.5 },
+      "fit": { "length": "right", "width": "right" }
+    }
+  },
+  {
+    "screen": "pair",
+    "text": "I wear the Kaarna Boot in EU 45 the length is fine but it's too wide",
+    "expected": {
+      "brand": "Kaarna",
+      "model": "Boot",
+      "size": { "system": "EU", "value": 45 },
+      "fit": { "length": "right", "width": "wide" }
+    }
+  },
+  {
+    "screen": "pair",
+    "text": "Rantti Clerk in forty one they rub my heel",
+    "expected": {
+      "brand": "Rantti",
+      "model": "Clerk",
+      "size": { "system": "EU", "value": 41 },
+      "fit": { "heel": "rubs" }
+    }
+  },
+  {
+    "screen": "pair",
+    "text": "so it's the Lestola Oxford UK eight and a half and my toes hit the front",
+    "expected": {
+      "brand": "Lestola",
+      "model": "Oxford",
+      "size": { "system": "UK", "value": 8.5 },
+      "fit": { "length": "short" }
+    }
+  },
+  {
+    "screen": "pair",
+    "text": "I have Pohjanen Penny size 43 perfect fit",
+    "expected": {
+      "brand": "Pohjanen",
+      "model": "Penny",
+      "size": { "system": "EU", "value": 43 },
+      "fit": { "length": "right", "width": "right" }
+    }
+  },
+  {
+    "screen": "pair",
+    "text": "the Lestola Derby in a US 11 they squeeze my feet at the sides",
+    "expected": {
+      "brand": "Lestola",
+      "model": "Derby",
+      "size": { "system": "US", "value": 11 },
+      "fit": { "width": "narrow" }
+    }
+  },
+  {
+    "screen": "pair",
+    "text": "bought the Kaarna Boot last winter size 46 they're too short",
+    "expected": {
+      "brand": "Kaarna",
+      "model": "Boot",
+      "size": { "system": "EU", "value": 46 },
+      "fit": { "length": "short" }
+    }
+  },
+  {
+    "screen": "pair",
+    "text": "Rantti Clerk British size ten good length good width and the heel stays put",
+    "expected": {
+      "brand": "Rantti",
+      "model": "Clerk",
+      "size": { "system": "UK", "value": 10 },
+      "fit": { "length": "right", "width": "right", "heel": "right" }
+    }
+  },
+  {
+    "screen": "pair",
+    "text": "Lestola Oxford forty four too long and my heel comes out when I walk",
+    "expected": {
+      "brand": "Lestola",
+      "model": "Oxford",
+      "size": { "system": "EU", "value": 44 },
+      "fit": { "length": "long", "heel": "slips" }
+    }
+  },
+  {
+    "screen": "pair",
+    "text": "these are Pohjanen Penny loafers in 42 a little tight across the width but the length is right",
+    "expected": {
+      "brand": "Pohjanen",
+      "model": "Penny",
+      "size": { "system": "EU", "value": 42 },
+      "fit": { "length": "right", "width": "narrow" }
+    }
+  },
+  {
+    "screen": "pair",
+    "text": "I've had my Lestola Derbys for years size 40 no complaints they fit me well",
+    "expected": {
+      "brand": "Lestola",
+      "model": "Derby",
+      "size": { "system": "EU", "value": 40 },
+      "fit": { "length": "right", "width": "right" }
+    }
+  },
+  {
+    "screen": "pair",
+    "text": "Kaarna Boot American size nine too wide",
+    "expected": {
+      "brand": "Kaarna",
+      "model": "Boot",
+      "size": { "system": "US", "value": 9 },
+      "fit": { "width": "wide" }
+    }
+  },
+  {
+    "screen": "pair",
+    "text": "I am having the Rantti Clerk in size 43 and a half and they give me blisters on the heel",
+    "expected": {
+      "brand": "Rantti",
+      "model": "Clerk",
+      "size": { "system": "EU", "value": 43.5 },
+      "fit": { "heel": "rubs" }
+    }
+  },
+  {
+    "screen": "pair",
+    "text": "the Pohjanen Penny UK 7 they're short and narrow",
+    "expected": {
+      "brand": "Pohjanen",
+      "model": "Penny",
+      "size": { "system": "UK", "value": 7 },
+      "fit": { "length": "short", "width": "narrow" }
+    }
+  },
+  {
+    "screen": "pair",
+    "text": "Lestola Oxford in 43 no hang on 44 and they fit nicely",
+    "expected": {
+      "brand": "Lestola",
+      "model": "Oxford",
+      "size": { "system": "EU", "value": 44 },
+      "fit": { "length": "right", "width": "right" }
+    }
+  },
+  {
+    "screen": "pair",
+    "text": "it's the Rantti Clerk size 42 not too narrow not too wide just right across but my heel lifts a bit",
+    "expected": {
+      "brand": "Rantti",
+      "model": "Clerk",
+      "size": { "system": "EU", "value": 42 },
+      "fit": { "width": "right", "heel": "slips" }
+    }
+  },
+  {
+    "screen": "pair",
+    "text": "I had the Lestola Derby before but what I wear now is the Kaarna Boot in 45 and it fits well",
+    "expected": {
+      "brand": "Kaarna",
+      "model": "Boot",
+      "size": { "system": "EU", "value": 45 },
+      "fit": { "length": "right", "width": "right" }
+    }
+  },
+  {
+    "screen": "pair",
+    "text": "normally I'm a 43 but in the Pohjanen Penny I've got a 42 and the length is spot on",
+    "expected": {
+      "brand": "Pohjanen",
+      "model": "Penny",
+      "size": { "system": "EU", "value": 42 },
+      "fit": { "length": "right" }
+    }
+  },
+  {
+    "screen": "pair",
+    "text": "Kaarna Boot UK 11 honestly it's like wearing canoes way too long",
+    "expected": {
+      "brand": "Kaarna",
+      "model": "Boot",
+      "size": { "system": "UK", "value": 11 },
+      "fit": { "length": "long" }
+    }
+  },
+  {
+    "screen": "pair",
+    "text": "the Lestola Oxford I mean the Derby size 41 the heel doesn't slip at all but it's tight on the sides",
+    "expected": {
+      "brand": "Lestola",
+      "model": "Derby",
+      "size": { "system": "EU", "value": 41 },
+      "fit": { "width": "narrow", "heel": "right" }
+    }
+  },
+  {
+    "screen": "pair",
+    "text": "I've got some Lestolas in a 43",
+    "expected": { "brand": "Lestola", "size": { "system": "EU", "value": 43 } }
+  },
+  {
+    "screen": "pair",
+    "text": "Rantti Clerk size nine and they fit well",
+    "expected": {
+      "brand": "Rantti",
+      "model": "Clerk",
+      "size": { "value": 9 },
+      "fit": { "length": "right", "width": "right" }
+    }
+  },
+  {
+    "screen": "pair",
+    "text": "the Kaarna Boot can't remember what size though",
+    "expected": { "brand": "Kaarna", "model": "Boot" }
+  },
+  {
+    "screen": "pair",
+    "text": "just some old black shoes size 44 no idea who made them",
+    "expected": { "size": { "system": "EU", "value": 44 } }
+  },
+  {
+    "screen": "pair",
+    "text": "Pohjanen Penny ten and a half",
+    "expected": { "brand": "Pohjanen", "model": "Penny", "size": { "value": 10.5 } }
+  },
+  {
+    "screen": "pair",
+    "text": "um they're a bit loose at the heel but otherwise I don't know",
+    "expected": { "fit": { "heel": "slips" } }
+  },
+  { "screen": "purpose", "text": "I need something for the office", "expected": ["work"] },
+  { "screen": "purpose", "text": "just everyday shoes really", "expected": ["everyday"] },
+  {
+    "screen": "purpose",
+    "text": "my brother's getting married in June so something for the wedding",
+    "expected": ["formal"]
+  },
+  { "screen": "purpose", "text": "shoes that can handle rain", "expected": ["rain"] },
+  {
+    "screen": "purpose",
+    "text": "something warm for the winter with a good grip on snow",
+    "expected": ["winter"]
+  },
+  {
+    "screen": "purpose",
+    "text": "um work mostly and also for weekends just casual stuff",
+    "expected": ["work", "everyday"]
+  },
+  {
+    "screen": "purpose",
+    "text": "I want to wear them with a tuxedo at a black tie dinner",
+    "expected": ["formal"]
+  },
+  {
+    "screen": "purpose",
+    "text": "it is for my job I am meeting clients every day",
+    "expected": ["work"]
+  },
+  { "screen": "purpose", "text": "rain and winter please", "expected": ["winter", "rain"] },
+  {
+    "screen": "purpose",
+    "text": "something I can throw on every day to go to the shops or walk the kids to school",
+    "expected": ["everyday"]
+  },
+  {
+    "screen": "purpose",
+    "text": "I walk to work and it's always pouring here so they need to be waterproof",
+    "expected": ["work", "rain"]
+  },
+  {
+    "screen": "purpose",
+    "text": "for formal occasions you know weddings funerals that kind of thing",
+    "expected": ["formal"]
+  },
+  {
+    "screen": "purpose",
+    "text": "I need shoes for ice and minus fifteen degrees",
+    "expected": ["winter"]
+  },
+  { "screen": "purpose", "text": "work and formal events", "expected": ["work", "formal"] },
+  { "screen": "purpose", "text": "I'd like a pair for daily use", "expected": ["everyday"] },
+  {
+    "screen": "purpose",
+    "text": "need something to wear to business meetings",
+    "expected": ["work"]
+  },
+  {
+    "screen": "purpose",
+    "text": "something for wet days so my socks stay dry",
+    "expected": ["rain"]
+  },
+  {
+    "screen": "purpose",
+    "text": "all of it work everyday formal rain and winter",
+    "expected": ["work", "everyday", "formal", "rain", "winter"]
+  },
+  {
+    "screen": "purpose",
+    "text": "not for work I've got plenty of those just for everyday",
+    "expected": ["everyday"]
+  },
+  {
+    "screen": "purpose",
+    "text": "for the office actually no scratch that it's for a wedding",
+    "expected": ["formal"]
+  },
+  {
+    "screen": "purpose",
+    "text": "I've already got winter boots so what I need is something for rainy days",
+    "expected": ["rain"]
+  },
+  {
+    "screen": "purpose",
+    "text": "nothing formal we wear jeans at the office so just something for work",
+    "expected": ["work"]
+  },
+  {
+    "screen": "purpose",
+    "text": "these shoes will have to work hard I wear the same pair every single day",
+    "expected": ["everyday"]
+  },
+  {
+    "screen": "purpose",
+    "text": "come rain or shine I'm in a suit at the office so it's work shoes I'm after",
+    "expected": ["work"]
+  },
+  { "screen": "purpose", "text": "I don't really know I just want some new shoes", "expected": [] },
+  { "screen": "purpose", "text": "something nice in brown", "expected": [] },
+  { "screen": "purpose", "text": "uh what are the options again", "expected": [] },
+  { "screen": "purpose", "text": "same as last time", "expected": [] },
+  {
+    "screen": "purpose",
+    "text": "well definitely for work and then um for the other thing what do you call it",
+    "expected": ["work"]
+  },
+  {
+    "screen": "purpose",
+    "text": "my wife says I need new ones because the old ones are falling apart",
+    "expected": []
+  },
+  {
+    "screen": "reject",
+    "text": "the Rantti Orchard is too expensive",
+    "expected": { "shoe": "rantti-orchard", "reason": "price" }
+  },
+  {
+    "screen": "reject",
+    "text": "I already have the Lestola Derby",
+    "expected": { "shoe": "lestola-derby", "reason": "own" }
+  },
+  {
+    "screen": "reject",
+    "text": "not the Pohjanen Penny I don't wear loafers",
+    "expected": { "shoe": "pohjanen-penny", "reason": "style" }
+  },
+  {
+    "screen": "reject",
+    "text": "I don't like the colour of the first one",
+    "expected": { "shoe": "rantti-orchard", "reason": "colour" }
+  },
+  {
+    "screen": "reject",
+    "text": "the second one costs too much",
+    "expected": { "shoe": "lestola-derby", "reason": "price" }
+  },
+  {
+    "screen": "reject",
+    "text": "um the last one no I'm not a fan of suede",
+    "expected": { "shoe": "pohjanen-penny", "reason": "finish" }
+  },
+  {
+    "screen": "reject",
+    "text": "drop the Orchard it's too shiny",
+    "expected": { "shoe": "rantti-orchard", "reason": "finish" }
+  },
+  {
+    "screen": "reject",
+    "text": "the toe on the Lestola is too round for me",
+    "expected": { "shoe": "lestola-derby", "reason": "toe" }
+  },
+  {
+    "screen": "reject",
+    "text": "get rid of number three I've got that pair already",
+    "expected": { "shoe": "pohjanen-penny", "reason": "own" }
+  },
+  {
+    "screen": "reject",
+    "text": "I don't want the brown one brown doesn't go with anything I have",
+    "expected": { "shoe": "lestola-derby", "reason": "colour" }
+  },
+  {
+    "screen": "reject",
+    "text": "the first one is too fussy with all those little holes",
+    "expected": { "shoe": "rantti-orchard", "reason": "style" }
+  },
+  {
+    "screen": "reject",
+    "text": "two hundred and twenty euros for the Penny is more than I want to pay",
+    "expected": { "shoe": "pohjanen-penny", "reason": "price" }
+  },
+  {
+    "screen": "reject",
+    "text": "Lestola Derby no it looks too dull I'd want some shine on the leather",
+    "expected": { "shoe": "lestola-derby", "reason": "finish" }
+  },
+  {
+    "screen": "reject",
+    "text": "the Rantti has a too pointy toe",
+    "expected": { "shoe": "rantti-orchard", "reason": "toe" }
+  },
+  {
+    "screen": "reject",
+    "text": "third one's out tan just isn't my colour",
+    "expected": { "shoe": "pohjanen-penny", "reason": "colour" }
+  },
+  {
+    "screen": "reject",
+    "text": "not the middle one a friend of mine had them and the sole fell off",
+    "expected": { "shoe": "lestola-derby", "reason": "other" }
+  },
+  {
+    "screen": "reject",
+    "text": "the loafer isn't my style",
+    "expected": { "shoe": "pohjanen-penny", "reason": "style" }
+  },
+  {
+    "screen": "reject",
+    "text": "I bought the Rantti Orchard last year so I don't need it again",
+    "expected": { "shoe": "rantti-orchard", "reason": "own" }
+  },
+  {
+    "screen": "reject",
+    "text": "the price is fine on the Lestola but I can't stand the colour",
+    "expected": { "shoe": "lestola-derby", "reason": "colour" }
+  },
+  {
+    "screen": "reject",
+    "text": "I love the Penny but the Orchard has to go it costs an arm and a leg",
+    "expected": { "shoe": "rantti-orchard", "reason": "price" }
+  },
+  {
+    "screen": "reject",
+    "text": "the first one no sorry the second one the toe is too wide looking",
+    "expected": { "shoe": "lestola-derby", "reason": "toe" }
+  },
+  {
+    "screen": "reject",
+    "text": "lose the most expensive one I'm not made of money",
+    "expected": { "shoe": "lestola-derby", "reason": "price" }
+  },
+  {
+    "screen": "reject",
+    "text": "I don't own the Pohjanen or anything like it it's just that loafers make me look like my dad",
+    "expected": { "shoe": "pohjanen-penny", "reason": "style" }
+  },
+  {
+    "screen": "reject",
+    "text": "compared to the Lestola the Rantti is way too glossy so not that one",
+    "expected": { "shoe": "rantti-orchard", "reason": "finish" }
+  },
+  { "screen": "reject", "text": "too expensive", "expected": { "shoe": null, "reason": "price" } },
+  {
+    "screen": "reject",
+    "text": "not the Lestola",
+    "expected": { "shoe": "lestola-derby", "reason": null }
+  },
+  {
+    "screen": "reject",
+    "text": "I don't like the tan one",
+    "expected": { "shoe": null, "reason": null }
+  },
+  {
+    "screen": "reject",
+    "text": "hmm I've already got those",
+    "expected": { "shoe": null, "reason": "own" }
+  },
+  {
+    "screen": "reject",
+    "text": "the third one I don't know I just don't fancy it",
+    "expected": { "shoe": "pohjanen-penny", "reason": null }
+  },
+  {
+    "screen": "reject",
+    "text": "nah take one of the derbies away",
+    "expected": { "shoe": null, "reason": null }
+  }
+]

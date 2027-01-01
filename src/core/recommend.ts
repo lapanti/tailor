@@ -22,6 +22,8 @@ export type Suggestion = {
   width: WidthMatch;
   /** True when both the size and the width rest on something the user or the maker has said. */
   sure: boolean;
+  /** False when the user's own shoes point to another size. */
+  agrees: boolean;
   score: number;
 };
 
@@ -89,6 +91,7 @@ export function recommend(request: Request): Result {
       basis: found.basis,
       width,
       sure,
+      agrees: found.agrees,
       score,
     });
   }

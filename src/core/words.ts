@@ -75,7 +75,8 @@ function readNumber(words: string[], start: number): { value: number; next: numb
     ({ value, next: at } = whole);
   }
 
-  if (words[at] === 'point') {
+  // Many Europeans say a comma where the English say a point.
+  if (words[at] === 'point' || words[at] === 'comma') {
     let digits = '';
     let next = at + 1;
     while (next < words.length) {
