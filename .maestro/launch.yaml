@@ -31,7 +31,18 @@ name: From the feet to a suggestion, and which build it is
 - tapOn:
     id: said
 - inputText: Both feet are 27 long and 10.1 wide
-- hideKeyboard
+# On iOS hideKeyboard swipes from the middle of the screen, where the buttons are.
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - hideKeyboard
+- runFlow:
+    when:
+      platform: iOS
+    commands:
+      - tapOn:
+          id: title
 - tapOn:
     id: said-done
 - assertVisible: .*Did I get that right.*
@@ -45,18 +56,45 @@ name: From the feet to a suggestion, and which build it is
 - tapOn:
     id: brand
 - inputText: Lestola
-- hideKeyboard
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - hideKeyboard
+- runFlow:
+    when:
+      platform: iOS
+    commands:
+      - pressKey: Enter
 - tapOn:
     id: model
 - inputText: Oxford
-- hideKeyboard
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - hideKeyboard
+- runFlow:
+    when:
+      platform: iOS
+    commands:
+      - pressKey: Enter
 - scrollUntilVisible:
     element:
       id: size
 - tapOn:
     id: size
 - inputText: '43'
-- hideKeyboard
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - hideKeyboard
+- runFlow:
+    when:
+      platform: iOS
+    commands:
+      - pressKey: Enter
 - scrollUntilVisible:
     element:
       id: fit-length-right
