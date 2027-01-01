@@ -47,13 +47,22 @@ export function VoiceBar(props: Props) {
   const [heard, setHeard] = useState('');
   const session = useRef<Listening | null>(null);
   const answering = useRef<Outcome | null>(null);
+  const slow = useRef<ReturnType<typeof setTimeout>>(undefined);
+  const text = useRef('');
 
   // The recogniser answers much later, when the fields may have changed.
   const latest = useRef(props);
   useEffect(() => {
     latest.current = props;
+    text.current = heard;
   });
-  useEffect(() => () => session.current?.cancel(), []);
+  useEffect(
+    () => () => {
+      clearTimeout(slow.current);
+      session.current?.cancel();
+    },
+    [],
+  );
 
   const start = (allowed: 'any' | 'device', note?: string) => {
     session.current?.cancel();
@@ -67,9 +76,9 @@ export function VoiceBar(props: Props) {
     session.current = listen(
       { hints, onlyOnDevice: allowed === 'device' },
       {
-        onText: (text) => {
-          words = text;
-          setHeard(text);
+        onText: (said) => {
+          words = said;
+          setHeard(said);
         },
         onEnd: (problem) => {
           session.current = null;
@@ -138,10 +147,16 @@ export function VoiceBar(props: Props) {
 
   const done = () => {
     const live = session.current;
-    // Whatever is in the field counts, also when the recogniser never sends its last word.
-    session.current = null;
-    live?.cancel();
-    understand(heard);
+    if (!live) return understand(heard);
+    // The last word may still be on its way: "27" can become "27.1".
+    live.stop();
+    clearTimeout(slow.current);
+    slow.current = setTimeout(() => {
+      if (session.current !== live) return;
+      session.current = null;
+      live.cancel();
+      understand(text.current);
+    }, 2000);
   };
 
   if (mode.is === 'consent') {

@@ -1,5 +1,8 @@
+/// <reference types="node" />
+import { readFileSync } from 'node:fs';
+
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { fireEvent, render, screen, waitFor } from '@testing-library/react-native';
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react-native';
 
 import App from '../App';
 
@@ -15,13 +18,13 @@ type Events = {
   onText: (text: string) => void;
   onEnd: (problem: 'nothing' | null) => void;
 };
-const mockSpeech = { available: false, events: [] as Events[] };
+const mockSpeech = { available: false, events: [] as Events[], stop: jest.fn() };
 jest.mock('../speech', () => ({
   canListen: () => mockSpeech.available,
   canStayOnDevice: () => false,
   listen: (_options: unknown, events: Events) => {
     mockSpeech.events.push(events);
-    return { stop: () => {}, cancel: () => {} };
+    return { stop: () => mockSpeech.stop(), cancel: () => {} };
   },
 }));
 
@@ -269,4 +272,32 @@ test('the suggestions stay in place, and a hand closes the spoken question', asy
   await say('too expensive');
   await say('the second one');
   expect(screen.getByText(/because of its price/)).toBeTruthy();
+});
+
+test('waits for the last word when the user is done talking', async () => {
+  mockSpeech.available = true;
+  await start();
+  await press('talk');
+  await fireEvent.press(screen.getByRole('button', { name: 'Allow the speech service' }));
+  await act(async () => mockSpeech.events[0]!.onText('left is 27'));
+  mockSpeech.stop.mockImplementationOnce(() => {
+    mockSpeech.events[0]!.onText('left is 27.1');
+    mockSpeech.events[0]!.onEnd(null);
+  });
+  await press('said-done');
+  expect(screen.getByTestId('left-length').props.value).toBe('27.1');
+});
+
+test('suggests from the list in the instructions when it is pasted in', async () => {
+  const document = readFileSync('docs/catalogue.md', 'utf8');
+  const example = /```json\n([\s\S]*?)```/.exec(document)![1]!;
+  await toPurpose();
+  await press('data');
+  await type('list', example);
+  await press('use-list');
+  expect(screen.getByText(/Your own list is in use/)).toBeTruthy();
+  await press('back');
+  await press('purpose-work');
+  expect(names()).toHaveLength(1);
+  expect(screen.queryByTestId('demo')).toBeNull();
 });
