@@ -14,22 +14,24 @@ The rules ignore words they do not know, unless a word can turn the meaning arou
 
 ### How well it works
 
-Measured on 1 January 2027 with 120 invented sentences that were written without seeing the rules, by the
-version of the rules that first saw them:
+Measured on 1 January 2027 with two sets of 120 invented sentences. Each was written without seeing the
+rules, and was read once before anything was changed because of it.
 
-| Reader                                               | Right |
-| ---------------------------------------------------- | ----- |
-| Rules only                                           | 64    |
-| A small language model only (Claude Haiku)           | 119   |
-| Rules first, and the model when the rules are unsure | 112   |
+| Reader                                               | First set | Second set |
+| ---------------------------------------------------- | --------- | ---------- |
+| Rules only                                           | 64        | 65         |
+| A small language model only (Claude Haiku)           | 119       | -          |
+| Rules first, and the model when the rules are unsure | 112       | -          |
 
-The rules left 49 sentences unread, and for 10 of them that was the right thing to do. They misread three
-so that the user would have to notice it.
+In the second set, which the present rules read, they asked one more question for 6 sentences, left 47
+unread and got 2 wrong. For 10 of the unread ones that was the right thing to do. They do worst with
+corrections ("no sorry, the Derby"), comparisons and figures of speech, and with makers they do not know.
 
-Read the numbers with care. A Claude model wrote both the sentences and the right answers, so the model's
-result is probably too good. The sentences are text, so mistakes of the speech recogniser are not
-included. The sentences are now test data in `src/core/__tests__/sentences.json`, and the rules have been
-adjusted with them, so a new measurement needs new sentences.
+Read the numbers with care. Claude wrote both the sentences and the right answers, and the model read all
+the sentences at once, so its result is an upper limit. The sentences are text, so the mistakes of a
+speech recogniser are not included. The first set is now test data in
+`src/core/__tests__/sentences.json`, and the rules have been adjusted with it, so a new measurement needs
+new sentences.
 
 ## From fields to suggestions
 
