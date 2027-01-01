@@ -37,7 +37,8 @@ name: From the feet to a suggestion, and which build it is
 - assertVisible: .*Did I get that right.*
 - takeScreenshot: heard
 - tapOn:
-    id: yes
+    # Without quotes YAML reads this as true.
+    id: 'yes'
 
 - tapOn:
     id: add-pair
@@ -73,7 +74,8 @@ name: From the feet to a suggestion, and which build it is
       id: pair-save
 - tapOn:
     id: pair-save
-- assertVisible: Lestola Oxford
+# iOS gives the whole row one name.
+- assertVisible: .*Lestola Oxford
 - tapOn:
     id: see-shape
 - assertVisible: Based on a pair that fits you
@@ -93,9 +95,9 @@ name: From the feet to a suggestion, and which build it is
 - assertVisible: Pairs for you
 - takeScreenshot: suggestions
 - scrollUntilVisible:
-    element: Not for me
+    element: Not for me.*
 - tapOn:
-    text: Not for me
+    text: Not for me.*
     index: 0
 - scrollUntilVisible:
     element:
@@ -132,7 +134,6 @@ name: From the feet to a suggestion, and which build it is
 - scrollUntilVisible:
     element:
       id: licences
-    direction: UP
 - tapOn:
     id: licences
 - assertVisible:
