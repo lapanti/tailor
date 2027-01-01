@@ -38,6 +38,8 @@ const config: ExpoConfig = {
   },
   android: {
     package: 'fi.lavanti.tailor',
+    // The app says that measurements stay on the device, so they must not go to a cloud backup.
+    allowBackup: false,
     versionCode: buildNumber(),
     adaptiveIcon: {
       backgroundColor: '#E6F4FE',
@@ -50,6 +52,13 @@ const config: ExpoConfig = {
     favicon: './assets/favicon.png',
   },
   plugins: [
+    [
+      'expo-speech-recognition',
+      {
+        microphonePermission: 'Lets you talk instead of filling in the fields.',
+        speechRecognitionPermission: 'Turns what you say into text for the fields.',
+      },
+    ],
     [
       'expo-font',
       {

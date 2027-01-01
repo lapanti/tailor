@@ -1,5 +1,5 @@
 appId: fi.lavanti.tailor
-name: App starts and shows its build
+name: From the feet to a suggestion, and which build it is
 ---
 - launchApp:
     clearState: true
@@ -7,7 +7,121 @@ name: App starts and shows its build
     visible:
       id: title
     timeout: 30000
-- assertVisible: Hello world
+- assertVisible: Let’s find shoes that fit
+- takeScreenshot: launch
+- tapOn:
+    id: start
+
+# The emulator has no speech recogniser, so the words are written. They take the same way as speech.
+- scrollUntilVisible:
+    element:
+      id: talk
+- tapOn:
+    id: talk
+- runFlow:
+    when:
+      visible:
+        id: write
+    commands:
+      - scrollUntilVisible:
+          element:
+            id: write
+      - tapOn:
+          id: write
+- tapOn:
+    id: said
+- inputText: Both feet are 27 long and 10.1 wide
+- hideKeyboard
+- tapOn:
+    id: said-done
+- assertVisible: .*Did I get that right.*
+- takeScreenshot: heard
+- tapOn:
+    id: yes
+
+- tapOn:
+    id: add-pair
+- tapOn:
+    id: brand
+- inputText: Lestola
+- hideKeyboard
+- tapOn:
+    id: model
+- inputText: Oxford
+- hideKeyboard
+- scrollUntilVisible:
+    element:
+      id: size
+- tapOn:
+    id: size
+- inputText: '43'
+- hideKeyboard
+- scrollUntilVisible:
+    element:
+      id: fit-length-right
+    centerElement: true
+- tapOn:
+    id: fit-length-right
+- scrollUntilVisible:
+    element:
+      id: fit-width-right
+    centerElement: true
+- tapOn:
+    id: fit-width-right
+- scrollUntilVisible:
+    element:
+      id: pair-save
+- tapOn:
+    id: pair-save
+- assertVisible: Lestola Oxford
+- tapOn:
+    id: see-shape
+- assertVisible: Based on a pair that fits you
+- takeScreenshot: shape
+- scrollUntilVisible:
+    element:
+      id: find-shoes
+- tapOn:
+    id: find-shoes
+- scrollUntilVisible:
+    element:
+      id: country-AT
+- tapOn:
+    id: country-AT
+- tapOn:
+    id: purpose-work
+- assertVisible: Pairs for you
+- takeScreenshot: suggestions
+- scrollUntilVisible:
+    element: Not for me
+- tapOn:
+    text: Not for me
+    index: 0
+- scrollUntilVisible:
+    element:
+      id: why-price
+- tapOn:
+    id: why-price
+- scrollUntilVisible:
+    element:
+      id: note
+    direction: UP
+- scrollUntilVisible:
+    element:
+      id: back
+    direction: UP
+- tapOn:
+    id: back
+
+- scrollUntilVisible:
+    element:
+      id: data
+- tapOn:
+    id: data
+- scrollUntilVisible:
+    element:
+      id: commit
+    timeout: 40000
 # The text is a regular expression, so the dots stand for the parentheses.
 - assertVisible:
     id: version
@@ -15,7 +129,10 @@ name: App starts and shows its build
 - assertVisible:
     id: commit
     text: 'Commit ${COMMIT}'
-- takeScreenshot: launch
+- scrollUntilVisible:
+    element:
+      id: licences
+    direction: UP
 - tapOn:
     id: licences
 - assertVisible:
