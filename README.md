@@ -3,8 +3,10 @@
 A phone app for people who want good clothes but do not enjoy shopping for them. It starts from
 something you already own and like, and aims to find a good match you can buy.
 
-**Status:** Hello World. The first goal is a release pipeline that can be trusted. What the app will
-match first is still being tested; see the [issues](https://github.com/lapanti/tailor/issues).
+**Status:** a first version for the owner's own testing. It finds men's leather shoes that fit: you give
+the size of your feet and the shoes you wear, by hand or by voice, and it suggests three pairs. The shoes
+in it are made up, and you can [add your own list](docs/catalogue.md). See
+[how it works](docs/how-it-works.md) and the [issues](https://github.com/lapanti/tailor/issues).
 
 ## Develop
 
