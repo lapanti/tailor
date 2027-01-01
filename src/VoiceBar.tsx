@@ -1,20 +1,23 @@
 import { useEffect, useRef, useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { BackHandler, StyleSheet, View } from 'react-native';
 
 import { Button } from './Button';
-import { readAnswer } from './core/interpret';
+import { readAnswer, readChoice } from './core/interpret';
 import { canListen, canStayOnDevice, listen, type Listening } from './speech';
 import type { Saved } from './store';
 import { strings } from './strings';
 import { space } from './theme';
 import { Body, Field, Label, Small } from './ui';
 
+/** `says` are other words for the same choice. */
+type Choice = { label: string; says?: string[]; pick: () => Outcome | null };
+
 /** What a screen makes of a sentence. It has already filled in its own fields. */
 export type Outcome =
   /** Ask whether it is right. "Yes" calls `onYes`. */
   | { ask: string; confirm: true }
   /** Something is missing. Each choice gives the next outcome. */
-  | { ask: string; choices: { label: string; pick: () => Outcome | null }[] }
+  | { ask: string; choices: Choice[] }
   | { again: string };
 
 export type VoiceProps = {
@@ -96,6 +99,11 @@ export function VoiceBar(props: Props) {
       return;
     }
     const before = answering.current;
+    if (before && 'choices' in before) {
+      const names = before.choices.map(({ label, says = [] }) => [label, ...says]);
+      const chosen = readChoice(sentence, names);
+      if (chosen !== null) return finish(before.choices[chosen]!.pick());
+    }
     const answer = before && 'confirm' in before ? readAnswer(sentence) : null;
     if (answer === 'yes') {
       finish(null);
@@ -112,6 +120,21 @@ export function VoiceBar(props: Props) {
     session.current = null;
     finish(null);
   };
+
+  // The back button of the phone closes the question before it leaves the screen.
+  const open = mode.is !== 'idle';
+  const close = useRef(cancel);
+  useEffect(() => {
+    close.current = cancel;
+  });
+  useEffect(() => {
+    if (!open) return;
+    const listener = BackHandler.addEventListener('hardwareBackPress', () => {
+      close.current();
+      return true;
+    });
+    return () => listener.remove();
+  }, [open]);
 
   const done = () => {
     const live = session.current;
@@ -183,8 +206,8 @@ export function VoiceBar(props: Props) {
         <Label>{'ask' in outcome ? outcome.ask : outcome.again}</Label>
         {'choices' in outcome ? (
           <View style={styles.choices}>
-            {outcome.choices.map(({ label, pick }) => (
-              <Button key={label} kind="outlined" label={label} onPress={() => finish(pick())} />
+            {outcome.choices.map(({ label, pick }, index) => (
+              <Button key={index} kind="outlined" label={label} onPress={() => finish(pick())} />
             ))}
           </View>
         ) : null}

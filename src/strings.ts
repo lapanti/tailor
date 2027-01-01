@@ -5,6 +5,7 @@ import type {
   LastWidth,
   Purpose,
   RejectReason,
+  Side,
   Size,
   Style,
   Toe,
@@ -68,6 +69,16 @@ export const strings = {
   purposes,
   back: 'Back',
   step: (now: number) => `Step ${now} of 3`,
+  unreadable: {
+    title: 'We can’t open your data',
+    body: 'It is still on this device. Nothing has been changed.',
+    retry: 'Try again',
+  },
+  leave: {
+    ask: 'Leave without saving your changes?',
+    yes: 'Leave',
+    no: 'Stay',
+  },
   start: {
     title: 'Let’s find shoes that fit',
     body: 'Tell us your foot size and the shoes you already wear. We use them to work out the shape that suits you.',
@@ -89,9 +100,19 @@ export const strings = {
     lengthRange: 'A foot is 20 to 33 cm long. Please check the length.',
     widthRange: 'A foot is 7.5 to 13 cm wide. Please check the width.',
     example: 'For example: “Left is 27.1 long and 10.3 wide.”',
-    heard: (parts: string[]) => `${listOf(parts)}. Did I get that right?`,
-    part: (side: 'left' | 'right' | 'both', what: 'length' | 'width', millimetres: number) =>
-      `${{ left: 'Left', right: 'Right', both: 'Both feet' }[side]} ${centimetres(millimetres)} cm ${what === 'length' ? 'long' : 'wide'}`,
+    heard: (
+      list: { side: Side | 'both'; dimension: 'length' | 'width'; millimetres: number }[],
+    ) => {
+      const names = { both: 'Both feet', left: 'Left', right: 'Right' };
+      const ends = { length: 'long', width: 'wide' };
+      const feet = (['both', 'left', 'right'] as const).map((side) => {
+        const parts = list
+          .filter((item) => item.side === side)
+          .map((item) => `${centimetres(item.millimetres)} cm ${ends[item.dimension]}`);
+        return parts.length > 0 ? `${names[side]}: ${parts.join(', ')}. ` : '';
+      });
+      return `${feet.join('')}Did I get that right?`;
+    },
     whichFoot: 'Which foot is that?',
     both: 'Both feet',
     unitMissing: 'Is that centimetres or inches? Please say it with the unit.',
@@ -153,7 +174,9 @@ export const strings = {
     add: 'Add a pair for a better estimate',
     go: 'Find shoes',
     ask: 'Shall I find shoes with this estimate?',
-    example: 'For example: “Yes.”',
+    askAdd: 'Shall I add a pair of your shoes?',
+    unknown: 'You can say “find shoes” or “add a pair”.',
+    example: 'For example: “Find shoes.”',
   },
   country: {
     title: 'Where should they be sent?',
@@ -319,6 +342,7 @@ export const strings = {
     use: 'Use this list',
     used: (count: number) => `Your own list is in use. Shoes in it: ${count}.`,
     demo: 'Go back to the made-up shoes',
+    demoAsk: 'Delete your own list and go back to the made-up shoes?',
     voice: 'Ask me about speech again',
     remove: 'Delete everything',
     removeAsk: 'Delete your measurements, shoes and everything the app has learned?',

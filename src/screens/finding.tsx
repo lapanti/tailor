@@ -2,7 +2,8 @@ import { useState } from 'react';
 import { Linking, StyleSheet, View } from 'react-native';
 
 import { Button } from '../Button';
-import { readPurposes, readRejection, type Rejection } from '../core/interpret';
+import { places, readPurposes, readRejection, type Rejection } from '../core/interpret';
+import { lesson } from '../core/preferences';
 import { leftOutReasons, type Result, type Suggestion } from '../core/recommend';
 import {
   purposes,
@@ -98,34 +99,44 @@ type ResultsProps = VoiceProps & {
   /** How many good pairs the user has turned down before. */
   hidden: number;
   demo: boolean;
+  /** The pairs in sight and the last message. They outlive a visit to another screen. */
+  slots: string[];
+  note: string;
+  onShow: (slots: string[], note: string) => void;
   onReject: (shoe: Shoe, reason: RejectReason, style?: Style) => void;
   onOpen: (shoe: Shoe) => void;
   onLearned: () => void;
   onBack: () => void;
 };
 
-const SHOWN = 3;
-
 export function ResultsScreen(props: ResultsProps) {
-  const { result, hidden, demo, onReject, onOpen, onLearned, onBack, ...voice } = props;
-  const [slots, setSlots] = useState(() =>
-    result.suggestions.slice(0, SHOWN).map(({ shoe }) => shoe.id),
-  );
+  const { result, hidden, demo, slots, note, onShow, ...rest } = props;
+  const { onReject, onOpen, onLearned, onBack, ...voice } = rest;
+  // A new number closes the spoken question when a hand has answered it.
+  const [byHand, setByHand] = useState(0);
   const [asking, setAsking] = useState<string | null>(null);
   const [pending, setPending] = useState<Rejection | null>(null);
-  const [note, setNote] = useState('');
 
   const shown = slots
     .map((id) => result.suggestions.find(({ shoe }) => shoe.id === id))
     .filter((one) => one !== undefined);
 
+  /** One model may come in several colours. */
+  const nameIn = (shoe: Shoe) => {
+    const twins = shown.filter((one) => nameOf(one.shoe) === nameOf(shoe));
+    const colour = strings.shoe.colours[shoe.colour].toLowerCase();
+    return twins.length > 1 ? `${nameOf(shoe)}, ${colour}` : nameOf(shoe);
+  };
+
   const reject = (shoe: Shoe, reason: RejectReason, style?: Style) => {
     // The other two stay where they are. The best one that is not shown takes the empty place.
     const fresh = result.suggestions.find(({ shoe: { id } }) => !slots.includes(id));
-    setSlots((old) =>
-      old.map((id) => (id === shoe.id ? fresh?.shoe.id : id)).filter((id) => id !== undefined),
-    );
-    setNote([strings.results.noted[reason], fresh ? '' : strings.results.noMore].join(' ').trim());
+    const next = slots
+      .map((id) => (id === shoe.id ? fresh?.shoe.id : id))
+      .filter((id) => id !== undefined);
+    const learns = reason === 'own' || lesson(shoe, reason, style);
+    const thanks = strings.results.noted[learns ? reason : 'other'];
+    onShow(next, [thanks, fresh ? '' : strings.results.noMore].join(' ').trim());
     setAsking(null);
     setPending(null);
     onReject(shoe, reason, style);
@@ -136,9 +147,10 @@ export function ResultsScreen(props: ResultsProps) {
     if (!shoe) {
       return {
         ask: strings.results.which,
-        choices: shown.map(({ shoe: { id, brand, model } }) => ({
-          label: nameOf({ brand, model }),
-          pick: () => propose({ ...rejection, shoeId: id }),
+        choices: shown.map(({ shoe: one }, index) => ({
+          label: nameIn(one),
+          says: [one.brand, one.model, ...places(shown.length, index)],
+          pick: () => propose({ ...rejection, shoeId: one.id }),
         })),
       };
     }
@@ -154,7 +166,7 @@ export function ResultsScreen(props: ResultsProps) {
     }
     setPending(rejection);
     return {
-      ask: strings.results.askReject(nameOf(shoe), rejection.reason, rejection.style),
+      ask: strings.results.askReject(nameIn(shoe), rejection.reason, rejection.style),
       confirm: true,
     };
   };
@@ -181,6 +193,7 @@ export function ResultsScreen(props: ResultsProps) {
         ) : (
           <VoiceBar
             {...voice}
+            key={byHand}
             example={strings.results.example}
             hints={shown.map(({ shoe }) => nameOf(shoe))}
             onHeard={heard}
@@ -222,7 +235,11 @@ export function ResultsScreen(props: ResultsProps) {
             <LinkRow
               title={nameOf(suggestion.shoe)}
               notes={[
-                `${strings.euros(suggestion.shoe.euros)} · ${strings.size(suggestion.size)}`,
+                [
+                  strings.euros(suggestion.shoe.euros),
+                  strings.size(suggestion.size),
+                  strings.shoe.colours[suggestion.shoe.colour],
+                ].join(' · '),
                 ...reasons(suggestion),
               ]}
               testID={`shoe-${suggestion.shoe.id}`}
@@ -236,15 +253,19 @@ export function ResultsScreen(props: ResultsProps) {
                 options={rejectReasons}
                 names={strings.results.reasons}
                 chosen={pending?.reason ?? null}
-                onChoose={(reason) => reject(suggestion.shoe, reason)}
+                onChoose={(reason) => {
+                  setByHand((count) => count + 1);
+                  reject(suggestion.shoe, reason);
+                }}
               />
             ) : (
               <Button
                 kind="plain"
                 label={strings.results.reject}
-                accessibilityLabel={strings.results.rejectName(nameOf(suggestion.shoe))}
+                accessibilityLabel={strings.results.rejectName(nameIn(suggestion.shoe))}
                 testID={`reject-${suggestion.shoe.id}`}
                 onPress={() => {
+                  setByHand((count) => count + 1);
                   setPending(null);
                   setAsking(suggestion.shoe.id);
                 }}

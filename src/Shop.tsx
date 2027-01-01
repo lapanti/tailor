@@ -32,8 +32,10 @@ type Route =
   | { screen: 'start' | 'feet' | 'shoes' | 'shape' | 'country' | 'purpose' }
   | { screen: 'learned' | 'data' | 'licences' }
   | { screen: 'pair'; id: string | null }
-  | { screen: 'results'; purposes: Purpose[] }
+  | { screen: 'results'; purposes: Purpose[]; slots: string[]; note: string }
   | { screen: 'shoe'; id: string; purposes: Purpose[] };
+
+const SHOWN = 3;
 
 /** Every screen, and the way from one to the next. */
 export function Shop({ saved, update, clear }: Store) {
@@ -81,7 +83,10 @@ export function Shop({ saved, update, clear }: Store) {
             update({ feet: next });
             open({ screen: 'shoes' });
           }}
-          onLater={() => open({ screen: 'shoes' })}
+          onLater={(next) => {
+            update({ feet: next });
+            open({ screen: 'shoes' });
+          }}
           onBack={back}
         />
       );
@@ -143,12 +148,16 @@ export function Shop({ saved, update, clear }: Store) {
         <PurposeScreen
           {...voice}
           country={country ?? ''}
-          onFind={(purposes) => open({ screen: 'results', purposes })}
+          onFind={(purposes) => {
+            const best = find(purposes).suggestions.slice(0, SHOWN);
+            const slots = best.map(({ shoe }) => shoe.id);
+            open({ screen: 'results', purposes, slots, note: '' });
+          }}
           onOpen={(screen) => open({ screen: screen === 'shoes' ? 'feet' : screen })}
         />
       );
     case 'results': {
-      const { purposes } = route;
+      const { purposes, slots, note } = route;
       const turnedDown = catalogue.shoes.filter(
         (shoe) =>
           rejected.includes(shoe.id) && purposes.every((one) => shoe.purposes.includes(one)),
@@ -160,6 +169,14 @@ export function Shop({ saved, update, clear }: Store) {
           result={find(purposes)}
           hidden={turnedDown.length}
           demo={!saved.catalogue}
+          slots={slots}
+          note={note}
+          onShow={(nextSlots, nextNote) =>
+            setPath((old) => [
+              ...old.slice(0, -1),
+              { screen: 'results', purposes, slots: nextSlots, note: nextNote },
+            ])
+          }
           onReject={(shoe, reason, style) =>
             update((old) => ({
               rejected: [...old.rejected, shoe.id],
@@ -199,8 +216,14 @@ export function Shop({ saved, update, clear }: Store) {
         <DataScreen
           saved={saved}
           info={info}
-          // The ids belong to one catalogue, so the hidden shoes of the other mean nothing.
-          onCatalogue={(next) => update({ catalogue: next, rejected: [] })}
+          onCatalogue={(next) => {
+            // An updated list keeps the same ids, so the shoes that were turned down stay hidden.
+            const ids = new Set((next ?? demoCatalogue).shoes.map(({ id }) => id));
+            update((old) => ({
+              catalogue: next,
+              rejected: old.rejected.filter((id) => ids.has(id)),
+            }));
+          }}
           onAskVoice={() => update({ voice: null })}
           onRemove={() => {
             clear();

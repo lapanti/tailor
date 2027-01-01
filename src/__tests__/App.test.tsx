@@ -185,3 +185,88 @@ test('shows which build is running and the licences', async () => {
   await press('back');
   expect(screen.getByTestId('version')).toBeTruthy();
 });
+
+/** Answers everything that comes before the suggestions. */
+async function toPurpose() {
+  await start();
+  await type('left-length', '27');
+  await type('left-width', '10.1');
+  await press('feet-save');
+  await press('see-shape');
+  await press('find-shoes');
+  await press('country-FI');
+}
+const names = () =>
+  screen.getAllByTestId(/^shoe-/).map((one) => one.props.testID.replace('shoe-', ''));
+
+test('never replaces saved data that it could not read', async () => {
+  await AsyncStorage.setItem('tailor', '{"version":1,"ready":true,"country":"FI"}');
+  jest.mocked(AsyncStorage.getItem).mockRejectedValueOnce(new Error('locked'));
+  await render(<App />);
+  await waitFor(() => screen.getByText(/can’t open your data/));
+  expect(await AsyncStorage.getItem('tailor')).toContain('"country":"FI"');
+  await fireEvent.press(screen.getByRole('button', { name: 'Try again' }));
+  await waitFor(() => screen.getByTestId('purpose-work'));
+});
+
+test('keeps a copy of saved data from another version', async () => {
+  await AsyncStorage.setItem('tailor', '{"version":9}');
+  await render(<App />);
+  await waitFor(() => screen.getByTestId('start'));
+  expect(await AsyncStorage.getItem('tailor-unreadable')).toBe('{"version":9}');
+  expect(await AsyncStorage.getItem('tailor')).toBe('{"version":9}');
+});
+
+test('understands the answers to its own questions', async () => {
+  await start();
+  await say('27.1 long');
+  await say('the left one');
+  expect(screen.getByTestId('left-length').props.value).toBe('27.1');
+  await press('yes');
+  await press('add-pair');
+  await say('Lestola Oxford nine, too narrow');
+  await say('UK');
+  await press('yes');
+  expect(screen.getByText('UK 9')).toBeTruthy();
+  await press('see-shape');
+  await say('add another pair');
+  await press('yes');
+  expect(screen.getByTestId('brand')).toBeTruthy();
+});
+
+test('asks before it forgets what was filled in', async () => {
+  await start();
+  await press('feet-later');
+  await press('add-pair');
+  await type('brand', 'Kaarna');
+  await press('back');
+  await press('stay');
+  expect(screen.getByTestId('brand').props.value).toBe('Kaarna');
+  await press('back');
+  await press('leave');
+  expect(screen.getByTestId('add-pair')).toBeTruthy();
+});
+
+test('measuring later keeps what was measured', async () => {
+  await start();
+  await type('left-width', '10.1');
+  await press('feet-later');
+  await press('back');
+  expect(screen.getByTestId('left-width').props.value).toBe('10.1');
+});
+
+test('the suggestions stay in place, and a hand closes the spoken question', async () => {
+  await toPurpose();
+  await press('purpose-work');
+  await say('the second one is too expensive');
+  await press('why-colour');
+  expect(screen.queryByTestId('yes')).toBeNull();
+  const before = names();
+  await press(`shoe-${before[0]}`);
+  await press('back');
+  expect(names()).toEqual(before);
+  expect(screen.getByTestId('note')).toBeTruthy();
+  await say('too expensive');
+  await say('the second one');
+  expect(screen.getByText(/because of its price/)).toBeTruthy();
+});

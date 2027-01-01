@@ -1,5 +1,5 @@
-import { useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { useEffect, useRef, useState } from 'react';
+import { BackHandler, StyleSheet, View } from 'react-native';
 
 import { Button } from '../Button';
 import { readCountry, readFeet, readPair, type Measurement, type Name } from '../core/interpret';
@@ -37,6 +37,32 @@ import { VoiceBar, type Outcome, type VoiceProps } from '../VoiceBar';
 
 const nameOf = ({ brand, model }: Pick<Pair, 'brand' | 'model'>) => `${brand} ${model}`.trim();
 
+/** Asks before the way back loses what has been filled in. */
+function useLeave(changed: boolean, onBack: () => void) {
+  const [asking, setAsking] = useState(false);
+  const back = () => (changed && !asking ? setAsking(true) : onBack());
+  const latest = useRef(back);
+  useEffect(() => {
+    latest.current = back;
+  });
+  useEffect(() => {
+    if (!changed) return;
+    const listener = BackHandler.addEventListener('hardwareBackPress', () => {
+      latest.current();
+      return true;
+    });
+    return () => listener.remove();
+  }, [changed]);
+  const question = asking ? (
+    <>
+      <Label>{strings.leave.ask}</Label>
+      <Button label={strings.leave.no} testID="stay" onPress={() => setAsking(false)} />
+      <Button kind="outlined" label={strings.leave.yes} testID="leave" onPress={onBack} />
+    </>
+  ) : null;
+  return { back, question };
+}
+
 export function StartScreen({ onStart }: { onStart: () => void }) {
   return (
     <Screen
@@ -66,27 +92,43 @@ function toMillimetres(text: string): number | null {
 type FeetProps = VoiceProps & {
   feet: Feet;
   onSave: (feet: Feet) => void;
-  onLater: () => void;
+  /** Keeps what has been measured so far. */
+  onLater: (feet: Feet) => void;
   onBack: () => void;
 };
 
 export function FeetScreen({ feet, onSave, onLater, onBack, ...voice }: FeetProps) {
-  const [fields, setFields] = useState<FeetText>(() => ({
+  const [start] = useState<FeetText>(() => ({
     left: { length: toText(feet.left.length), width: toText(feet.left.width) },
     right: { length: toText(feet.right.length), width: toText(feet.right.width) },
   }));
+  const [fields, setFields] = useState(start);
   const [problem, setProblem] = useState('');
+  const changed = JSON.stringify(fields) !== JSON.stringify(start);
+  const { back, question } = useLeave(changed, onBack);
 
+  const isFoot = (what: 'length' | 'width', value: number) =>
+    value >= footRange[what].min && value <= footRange[what].max;
+  const read = (side: Side) => ({
+    length: toMillimetres(fields[side].length),
+    width: toMillimetres(fields[side].width),
+  });
+  const later = () => {
+    const keep = (side: Side) => {
+      const { length, width } = read(side);
+      return {
+        length: length !== null && isFoot('length', length) ? length : null,
+        width: width !== null && isFoot('width', width) ? width : null,
+      };
+    };
+    onLater({ left: keep('left'), right: keep('right') });
+  };
   const save = () => {
-    const read = (side: Side) => ({
-      length: toMillimetres(fields[side].length),
-      width: toMillimetres(fields[side].width),
-    });
     const next: Feet = { left: read('left'), right: read('right') };
     const wrong = (what: 'length' | 'width') =>
       sides.some((side) => {
         const value = next[side][what];
-        return value !== null && !(value >= footRange[what].min && value <= footRange[what].max);
+        return value !== null && !isFoot(what, value);
       });
     if (wrong('length')) setProblem(strings.feet.lengthRange);
     else if (wrong('width')) setProblem(strings.feet.widthRange);
@@ -106,10 +148,8 @@ export function FeetScreen({ feet, onSave, onLater, onBack, ...voice }: FeetProp
       }
       return next;
     });
-    const parts = list.map((item) =>
-      strings.feet.part(item.side ?? 'both', item.dimension, item.millimetres),
-    );
-    return { ask: strings.feet.heard(parts), confirm: true };
+    const known = list.map((item) => ({ ...item, side: item.side ?? ('both' as const) }));
+    return { ask: strings.feet.heard(known), confirm: true };
   };
 
   const heard = (sentence: string): Outcome => {
@@ -137,17 +177,19 @@ export function FeetScreen({ feet, onSave, onLater, onBack, ...voice }: FeetProp
     <Screen
       title={strings.feet.title}
       step={1}
-      onBack={onBack}
+      onBack={back}
       footer={
         <>
           {problem ? <Notice>{problem}</Notice> : null}
-          <VoiceBar
-            {...voice}
-            main={{ label: strings.feet.go, testID: 'feet-save', onPress: save }}
-            example={strings.feet.example}
-            onHeard={heard}
-            onYes={save}
-          />
+          {question ?? (
+            <VoiceBar
+              {...voice}
+              main={{ label: strings.feet.go, testID: 'feet-save', onPress: save }}
+              example={strings.feet.example}
+              onHeard={heard}
+              onYes={save}
+            />
+          )}
         </>
       }
     >
@@ -176,7 +218,7 @@ export function FeetScreen({ feet, onSave, onLater, onBack, ...voice }: FeetProp
           ))}
         </View>
       ))}
-      <Button kind="plain" label={strings.feet.later} testID="feet-later" onPress={onLater} />
+      <Button kind="plain" label={strings.feet.later} testID="feet-later" onPress={later} />
     </Screen>
   );
 }
@@ -254,6 +296,10 @@ export function PairScreen({ pair, names, onSave, onRemove, onBack, ...voice }: 
   const [words, setWords] = useState(pair?.words ?? '');
   const [problem, setProblem] = useState('');
 
+  const filled = JSON.stringify([brand, model, value, system, fit, words]);
+  const [start] = useState(filled);
+  const { back, question } = useLeave(filled !== start, onBack);
+
   // Pressing the chosen answer again takes it back.
   const toggle = (change: Partial<Fit>) =>
     setFit((old) => {
@@ -276,8 +322,9 @@ export function PairScreen({ pair, names, onSave, onRemove, onBack, ...voice }: 
     if (fields.brand !== undefined) {
       setBrand(fields.brand);
       // A new brand makes the old model wrong.
-      if (fields.model !== undefined || fields.brand !== brand) setModel(fields.model ?? '');
+      if (fields.brand !== brand) setModel('');
     }
+    if (fields.model !== undefined) setModel(fields.model);
     if (fields.size) {
       setValue(String(fields.size.value));
       setSystem(fields.size.system);
@@ -301,6 +348,7 @@ export function PairScreen({ pair, names, onSave, onRemove, onBack, ...voice }: 
         ask: strings.pair.whichSystem(sizeNumber),
         choices: (['UK', 'US'] as const).map((one) => ({
           label: one,
+          says: one === 'UK' ? ['British', 'English'] : ['American'],
           pick: () => {
             setSystem(one);
             return { ask: strings.pair.heard, confirm: true };
@@ -315,19 +363,21 @@ export function PairScreen({ pair, names, onSave, onRemove, onBack, ...voice }: 
     <Screen
       title={strings.pair.title}
       step={2}
-      onBack={onBack}
+      onBack={back}
       footer={
         <>
           {problem ? <Notice>{problem}</Notice> : null}
-          <VoiceBar
-            {...voice}
-            main={{ label: strings.pair.save, testID: 'pair-save', onPress: save }}
-            example={strings.pair.example}
-            hints={[...new Set(names.flatMap((name) => [name.brand, nameOf(name)]))]}
-            onHeard={heard}
-            onYes={save}
-          />
-          {pair ? (
+          {question ?? (
+            <VoiceBar
+              {...voice}
+              main={{ label: strings.pair.save, testID: 'pair-save', onPress: save }}
+              example={strings.pair.example}
+              hints={[...new Set(names.flatMap((name) => [name.brand, nameOf(name)]))]}
+              onHeard={heard}
+              onYes={save}
+            />
+          )}
+          {pair && !question ? (
             <Button
               kind="plain"
               label={strings.pair.remove}
@@ -418,6 +468,15 @@ type ShapeProps = VoiceProps & {
 export function ShapeScreen(props: ShapeProps) {
   const { feet, pairs, catalogue, onAdd, onNext, onBack, ...voice } = props;
   const shape = estimateShape(feet, pairs, catalogue);
+  const [adding, setAdding] = useState(false);
+  const heard = (sentence: string): Outcome => {
+    const add = /\b(add|another|more)\b/i.test(sentence);
+    setAdding(add);
+    if (add) return { ask: strings.shape.askAdd, confirm: true };
+    return /\b(find|show|go|yes|continue|next|shoes)\b/i.test(sentence)
+      ? { ask: strings.shape.ask, confirm: true }
+      : { again: strings.shape.unknown };
+  };
   return (
     <Screen
       title={strings.shape.title}
@@ -427,8 +486,9 @@ export function ShapeScreen(props: ShapeProps) {
         <VoiceBar
           {...voice}
           main={{ label: strings.shape.go, testID: 'find-shoes', onPress: onNext }}
-          onHeard={() => ({ ask: strings.shape.ask, confirm: true })}
-          onYes={onNext}
+          example={strings.shape.example}
+          onHeard={heard}
+          onYes={() => (adding ? onAdd() : onNext())}
         />
       }
     >

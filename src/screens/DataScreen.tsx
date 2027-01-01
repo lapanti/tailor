@@ -26,6 +26,7 @@ export function DataScreen(props: Props) {
   const [list, setList] = useState('');
   const [mistake, setMistake] = useState('');
   const [removing, setRemoving] = useState(false);
+  const [leavingList, setLeavingList] = useState(false);
 
   const use = () => {
     const result = parseCatalogue(list);
@@ -63,7 +64,21 @@ export function DataScreen(props: Props) {
       {saved.catalogue ? (
         <>
           <Label>{words.used(saved.catalogue.shoes.length)}</Label>
-          <Button kind="plain" label={words.demo} onPress={() => onCatalogue(null)} />
+          {leavingList ? (
+            <View style={styles.close}>
+              <Notice>{words.demoAsk}</Notice>
+              <Button
+                label={words.removeYes}
+                onPress={() => {
+                  setLeavingList(false);
+                  onCatalogue(null);
+                }}
+              />
+              <Button kind="outlined" label={words.keep} onPress={() => setLeavingList(false)} />
+            </View>
+          ) : (
+            <Button kind="plain" label={words.demo} onPress={() => setLeavingList(true)} />
+          )}
         </>
       ) : null}
       <Field
