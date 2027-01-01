@@ -1,13 +1,5 @@
 import { useEffect, useState } from 'react';
-import {
-  AccessibilityInfo,
-  Animated,
-  Pressable,
-  StyleSheet,
-  Text,
-  useAnimatedValue,
-  View,
-} from 'react-native';
+import { AccessibilityInfo, Animated, Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { duration, radius, space, text, useColors } from './theme';
 
@@ -17,12 +9,14 @@ type Props = {
   /** At most one filled button on a screen. */
   kind?: 'filled' | 'outlined' | 'plain';
   testID?: string;
+  accessibilityLabel?: string;
 };
 
-export function Button({ label, onPress, kind = 'filled', testID }: Props) {
+export function Button({ label, onPress, kind = 'filled', testID, accessibilityLabel }: Props) {
   const colors = useColors();
   const reduceMotion = useReduceMotion();
-  const opacity = useAnimatedValue(1);
+  // React Native Web has no useAnimatedValue.
+  const [opacity] = useState(() => new Animated.Value(1));
 
   const fadeTo = (toValue: number) =>
     Animated.timing(opacity, {
@@ -35,6 +29,7 @@ export function Button({ label, onPress, kind = 'filled', testID }: Props) {
     <Pressable
       accessibilityRole="button"
       testID={testID}
+      accessibilityLabel={accessibilityLabel}
       onPress={onPress}
       onPressIn={() => fadeTo(0.82)}
       onPressOut={() => fadeTo(1)}
