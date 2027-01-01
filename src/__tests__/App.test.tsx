@@ -152,6 +152,8 @@ test('remembers the answers and can delete them', async () => {
   await press('find-shoes');
   await press('country-DE');
   await press('data');
+  await press('show-saved');
+  expect(screen.getByTestId('saved')).toHaveTextContent(/"length": 270/);
   await press('remove');
   await press('remove-yes');
   expect(screen.getByTestId('start')).toBeTruthy();

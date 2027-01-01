@@ -334,7 +334,8 @@ export const strings = {
   data: {
     title: 'My data',
     body: 'What you enter stays on this device. The app does not send it to us or to shops.',
-    copy: 'Everything the app has saved',
+    show: 'Show everything the app has saved',
+    hide: 'Hide what the app has saved',
     list: 'Your own list of shoes',
     listBody:
       'Paste a list in the format that docs/catalogue.md in the source code describes. It replaces the made-up shoes and stays on this device.',
